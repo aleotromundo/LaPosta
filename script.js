@@ -202,8 +202,8 @@ function hideInitialLoadingSpinner() {
 }
 
 // Configuración de Supabase - CORREGIDO: Eliminados espacios en blanco
-const supabaseUrl= 'https://fyierdvjqwtuoilvhfdh.supabase.co';
-const supabaseAnonKey= 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZ5aWVyZHZqcXd0dW9pbHZoZmRoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTkwOTU3NTksImV4cCI6MjA3NDY3MTc1OX0.Fx-edKYpWjGJ2tTNODSkGXXodu0pNp1XmvYkwRd3C_M';
+const supabaseUrl= 'https://ccqhvaguqvcejmmaokpb.supabase.co';
+const supabaseAnonKey= 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNjcWh2YWd1cXZjZWptbWFva3BiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODMwMzIzNDMsImV4cCI6MjA5ODYwODM0M30.UUVbY8PtPRMatIrAdxHyG6QxYmaQGOXogi1EE2XzgTk';
 let supabase = null;
 
 function initializeSupabaseClient() {
