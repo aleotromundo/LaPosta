@@ -3087,9 +3087,12 @@ body[data-theme="dark"] .btn-favorite.active {
 
 .modal-content {
   background: var(--bg-primary);
-  padding: 30px;
-  border-radius: 16px;
-  max-width: 420px;
+  width: min(94vw, 94vh, 540px);
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  padding: 60px 90px;
+  box-sizing: border-box;
+  overflow: hidden;
   text-align: center;
   box-shadow: var(--shadow-xl);
   position: relative;
