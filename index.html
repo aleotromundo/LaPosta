@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<script src="https://t.contentsquare.net/uxa/92ffd2f83fa31.js"></script> 
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>La Posta, trato directo</title>
+    <!-- Estilos externos -->
+    <link rel="stylesheet" href="style.css">
+    <!-- Iconos de Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+        <!-- Favicon -->
+    <link rel="icon" href="logo.svg" type="image/x-icon">
+    <!-- === ESTILOS DEL MODAL DE BIENVENIDA (AGREGADO) === -->
+    <style>
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(3px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+        }
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 16px;
+            max-width: 420px;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+            position: relative;
+        }
+        .modal-content h2 {
+            margin-top: 0;
+            color: #2c3e50;
+        }
+        .modal-content p {
+            margin: 12px 0;
+            color: #34495e;
+            font-size: 16px;
+            line-height: 1.5;
+        }
+        #closeModalBtn {
+            margin-top: 20px;
+            padding: 10px 20px;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background 0.3s;
+        }
+        #closeModalBtn:hover {
+            background-color: #2980b9;
+        }
+
+        /* === ESTILOS ADICIONALES PARA EL NUEVO BOTÓN DE WHATSAPP (IZQUIERDA) === */
+        .whatsapp-float-container {
+            position: fixed;
+            bottom: 40px;
+            left: 20px; /* Posición izquierda */
+            z-index: 998;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .whatsapp-float {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background-color: #25D366;
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            text-decoration: none;
+            font-size: 24px;
+            transition: transform 0.3s ease, background-color 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+        }
+
+        .whatsapp-float:hover {
+            transform: scale(1.1);
+            background-color: #128C7E;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+        }
+
+        .whatsapp-float i {
+            pointer-events: none;
+        }
+
+    </style>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-GQZZQMNVPH"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-GQZZQMNVPH');
+</script>
+<link rel="stylesheet" href="posta.css">
+</head>
+<body>
+<!-- Partículas de fuego en el fondo -->
+<div id="fire-particles"></div>
+    <header class="header">
+        <a href="#" class="logo" onclick="showSection('home')">
+            <!-- Logo image: kangaroo PNG placed inside the logo link -->
+            <picture>
+                <source srcset="logo.svg" type="image/svg+xml">
+                <img id="siteLogoImg" class="site-logo-img" src="logo.svg" alt="Logo La Posta">
+            </picture>
+            <span class="brand-name">La Posta</span>
+        </a>
+        <nav class="nav-container" id="navContainer">
+            <a href="#" class="nav-link" onclick="showSection('home')">
+                <i class="fas fa-home"></i>
+                <span>Inicio</span>
+            </a>
+            <a href="#" class="nav-link" onclick="showSection('products')">
+                <i class="fas fa-shopping-bag"></i>
+                <span>Productos</span>
+            </a>
+            <a href="#" class="nav-link" onclick="showSection('profile')" id="profileLink" style="display: none;">
+                <i class="fas fa-user"></i>
+                <span>Mi Perfil</span>
+            </a>
+            <a href="#" class="nav-link" onclick="showSection('my-store')" id="storeLink" style="display: none;">
+                <i class="fas fa-store"></i>
+                <span>Mi Puesto</span>
+            </a>
+    <div id="authContainer"></div>
+    <!-- === NUEVO: ÍCONO DE FAVORITOS === -->
+    <a href="#" class="favorites-icon" id="favoritesIcon" onclick="event.preventDefault(); showSection('favorites');">
+        <i class="far fa-heart"></i>
+        <span class="favorites-badge" id="favoritesCount">0</span>
+    </a>
+    <!-- === ÍCONO DEL CARRITO === -->
+    <a href="#" class="cart-icon" id="cartIcon" onclick="event.preventDefault(); toggleCart();">
+        <i class="fas fa-shopping-cart"></i>
+        <span class="cart-badge" id="cartItemCount">0</span>
+    </a>
+</nav>
+        <button class="hamburger-menu" id="hamburgerMenu">
+            <i class="fas fa-bars"></i>
+        </button>
+        <!-- Overlay para cerrar el menú hamburguesa -->
+        <div id="navOverlay"></div>
+    </header>
+<main>
+    <!-- SECCIONES -->
+    <section id="home" class="section active-section">
+        <div class="hero">
+            <h1>Comprá y vendé de frente</h1>
+            <p>Hablás directo con quien vende. Sin intermediarios ni vueltas.</p>
+            <div class="buttons">
+                <button class="btn btn-primary" onclick="showSection('register')">
+                    <i class="fas fa-store"></i> Registrar mi puesto
+                </button>
+                <button class="btn btn-secondary" onclick="showSection('products')">
+                    <i class="fas fa-search"></i> Explorar productos
+                </button>
+            </div>
+        </div>
+    </section>
+    <section id="products" class="section">
+        <div class="products-header">
+            <h2 class="section-title">Productos Destacados</h2>
+        </div>
+        <!-- BARRA DE BÚSQUEDA Y FILTROS -->
+        <div class="search-filter-container">
+            <div class="filter-main-row">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input 
+                        type="text" 
+                        id="productSearchInput" 
+                        placeholder="Buscar productos..."
+                        onkeyup="filterProducts()"
+                    >
+                    <button class="clear-search-btn" id="clearSearchBtn" onclick="clearSearch()" style="display: none;">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="filter-buttons">
+                    <button class="filter-chip active" data-category="all" onclick="filterByCategory('all')">
+                        <i class="fas fa-th"></i> Todos
+                    </button>
+                    <div class="filter-dropdown" id="categoryDropdown">
+                        <button class="filter-chip dropdown-toggle" id="categoryDropdownBtn">
+                            <i class="fas fa-tag"></i> Categorías <i class="fas fa-chevron-down"></i>
+                        </button>
+                        <div class="dropdown-content" id="categoryDropdownContent">
+                            <button onclick="filterByCategory('artesanias')">
+                                <i class="fas fa-palette"></i> Artesanías
+                            </button>
+                            <button onclick="filterByCategory('juguetes')">
+                                <i class="fas fa-dice"></i> Juguetes
+                            </button>
+                            <button onclick="filterByCategory('hogar')">
+                                <i class="fas fa-home"></i> Hogar
+                            </button>
+                            <button onclick="filterByCategory('tecnologia')">
+                                <i class="fas fa-laptop"></i> Tecnología
+                            </button>
+                            <button onclick="filterByCategory('moda')">
+                                <i class="fas fa-tshirt"></i> Moda
+                            </button>
+                            <button onclick="filterByCategory('alimentos')">
+                                <i class="fas fa-utensils"></i> Alimentos
+                            </button>
+                        </div>
+                    </div>
+                    <div class="filter-dropdown" id="priceDropdown">
+                        <button class="filter-chip dropdown-toggle" id="priceDropdownBtn">
+                            <i class="fas fa-dollar-sign"></i> Precio <i class="fas fa-chevron-down"></i>
+                        </button>
+                        <div class="dropdown-content" id="priceDropdownContent">
+                            <button onclick="sortByPrice('desc')">
+                                <i class="fas fa-sort-amount-down"></i> Mayor a menor
+                            </button>
+                            <button onclick="sortByPrice('asc')">
+                                <i class="fas fa-sort-amount-up"></i> Menor a mayor
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="search-results-info">
+                <span id="resultsCount">Mostrando todos los productos</span>
+            </div>
+        </div>    
+        <div class="products-grid" id="productsGrid"></div>
+        <div class="no-results-message" id="noResultsMessage" style="display: none;">
+            <i class="fas fa-search"></i>
+            <h3>No se encontraron productos</h3>
+            <p>Intenta con otra búsqueda o categoría</p>
+        </div>
+    </section>
+<!-- === SECCIÓN DEL PUESTO DEL VENDEDOR (ACTUALIZADA) === -->
+<section id="vendor-page" class="section">
+    <div class="vendor-header">
+        <div class="vendor-content">
+            <h2 class="vendor-title" id="vendorPageTitle">Tienda del Vendedor</h2>
+            <p class="vendor-description" id="vendorDescription">Descripción del puesto...</p>
+            <div class="vendor-contact-row" style="margin-top:1.5rem; display:flex; gap:0.6rem; align-items:center;">
+                <a href="#" id="vendorWhatsappBtn" class="btn btn-whatsapp" target="_blank" style="display: none;">
+                    <i class="fab fa-whatsapp"></i> Contactar por WhatsApp
+                </a>
+                <div id="vendorSocialsContainer" style="display:flex; gap:0.5rem; align-items:center;"></div>
+            </div>
+        </div>
+        <div class="vendor-logo-container">
+            <img id="vendorLogo" src="" alt="Logo del puesto" style="display: none; border-radius: var(--border-radius-xl); box-shadow: var(--shadow-lg);">
+            <i id="vendorLogoPlaceholder" class="fas fa-store"></i>
+        </div>
+    </div>
+    <div class="products-grid" id="vendorProductsGrid"></div>
+</section>
+    <section id="profile" class="section">
+        <h2 class="section-title">Mi Perfil</h2>
+        <div class="profile-container">
+            <div class="profile-card" id="profileCard">
+                <button id="editProfileBtn" class="edit-btn-container" onclick="toggleProfileEditMode(true)">
+                    <i class="fas fa-pencil-alt"></i>
+                </button>
+                <div class="profile-header">
+                    <div class="profile-pic" id="profilePicContainer" onclick="if(document.getElementById('profileCard').classList.contains('edit-mode')) showProfilePicModal();">
+                        <i class="fas fa-user"></i>
+                        <div class="profile-pic-edit-overlay">
+                            <i class="fas fa-camera"></i>
+                        </div>
+                    </div>
+                    <div class="profile-info">
+                        <h2 id="userName">Nombre del Comerciante</h2>
+                        <input type="text" id="userNameInput" class="form-control editable">
+                        <p id="userEmail">correo@ejemplo.com</p>
+                    </div>
+<div class="detail-item">
+    <button class="btn btn-secondary" onclick="logout()" style="width: 100%; margin-top: 0.5rem;">
+        <i class="fas fa-sign-out-alt"></i> Cerrar sesión
+    </button>
+</div>
+                </div>
+                <div class="profile-details">
+                    <div class="detail-item">
+                        <h3>Información de contacto</h3>
+                        <p><i class="fas fa-phone"></i> <span id="userPhone"></span></p>
+                        <input type="text" id="userPhoneInput" class="form-control editable" placeholder="Ej: 5491112345678">
+                    </div>
+                    <div class="detail-item">
+                        <h3>Mi negocio</h3>
+                        <p><i class="fas fa-store"></i> <span id="userBusiness"></span></p>
+                    </div>
+                    <div class="detail-item">
+                        <h3>Estadísticas</h3>
+                        <p><i class="fas fa-box"></i> <span id="userProducts">0</span> productos publicados</p>
+                    </div>
+                    <div class="detail-item">
+                        <h3>Miembro desde</h3>
+                        <p><i class="fas fa-calendar"></i> <span id="userSince"></span></p>
+                    </div>
+                </div>
+                <div id="profileFormFooter" class="form-footer" style="display: none;">
+                    <button class="btn btn-secondary" onclick="toggleProfileEditMode(false)">Cancelar</button>
+                    <button class="btn btn-primary" onclick="saveProfileInfo()">Guardar Cambios</button>
+                </div>
+            </div>
+        </div>
+    </section>
+    <section id="my-store" class="section">
+        <h2 class="section-title">Gestión de mi Puesto</h2>
+<!-- Dentro de la sección #my-store, reemplaza el div.form-container con esto: -->
+<div class="form-container" id="storeFormContainer">
+    <button id="editStoreBtn" class="edit-btn-container" onclick="toggleStoreEditMode(true)">
+        <i class="fas fa-pencil-alt"></i>
+    </button>
+    <h3 class="form-title">Información del Puesto</h3>
+    <!-- Contenedor flexible: logo a la izquierda, info a la derecha -->
+    <div class="store-info-layout">
+        <!-- Logo a la izquierda -->
+        <div class="store-logo-section">
+            <label>Logo del Puesto</label>
+            <div class="product-image-upload" id="storeLogoUploadArea">
+                <i class="fas fa-cloud-upload-alt"></i>
+                <p>Haz clic o arrastra el logo aquí</p>
+            </div>
+            <input type="file" id="storeLogoInput" accept="image/*" style="display: none;">
+            <div id="storeLogoPreview" style="margin-top: 1rem; text-align: center; display: none;">
+                <img id="storeLogoPreviewImg" src="" alt="Vista previa del logo" style="max-width: 300px; max-height: 300px; border-radius: var(--border-radius-xl);">
+            </div>
+        </div>
+        <!-- Información a la derecha -->
+        <div class="store-details-section">
+            <div class="form-group">
+                <label for="storeName">Nombre del puesto</label>
+                <input type="text" id="storeName" class="form-control" readonly>
+            </div>
+            <div class="form-group">
+                <label for="storeDescription">Descripción</label>
+                <textarea id="storeDescription" class="form-control" rows="3" readonly></textarea>
+            </div>
+        </div>
+    </div>
+    <div id="storeFormFooter" class="form-footer" style="display: none;">
+        <button class="btn btn-secondary" onclick="toggleStoreEditMode(false)">Cancelar</button>
+        <button class="btn btn-secondary" onclick="openSocialsModal()"><i class="fas fa-share-alt"></i> Agregar redes sociales</button>
+        <button class="btn btn-primary" onclick="saveStoreInfo()">Guardar Cambios</button>
+    </div>
+</div>
+        <div class="products-header" style="margin-top: 3rem;">
+            <h2 class="section-title">Mis Productos</h2>
+            <div class="header-actions">
+                <button id="create-catalog-btn" class="btn btn-secondary">
+                    <i class="fas fa-file-alt"></i> Crear Catálogo
+                </button>
+                <button id="backup-btn" class="btn btn-secondary">
+                    <i class="fas fa-save"></i> Copia de Seguridad
+                </button>
+                <input type="file" id="json-import-input" accept=".json" style="display: none;">
+                <button class="btn btn-primary" onclick="showProductModal()"><i class="fas fa-plus"></i> Nuevo Producto</button>
+            </div>
+        </div>
+        <div class="products-grid" id="myProductsGrid"></div>
+    </section>
+    <section id="register" class="section">
+        <h2 class="section-title">Registro de Comerciante</h2>
+        <div class="form-container">
+            <h3 class="form-title">Crea tu cuenta de comerciante</h3>
+            <div id="registerMessage" class="login-message"></div>
+            <div class="form-group">
+                <label for="regName">Nombre completo</label>
+                <input type="text" id="regName" class="form-control" placeholder="Tu nombre">
+            </div>
+            <div class="form-group">
+                <label for="regEmail">Correo electrónico</label>
+                <input type="email" id="regEmail" class="form-control" placeholder="tu@email.com">
+            </div>
+            <div class="form-group">
+                <label for="regPassword">Contraseña</label>
+                <input type="password" id="regPassword" class="form-control" placeholder="Mínimo 6 caracteres">
+            </div>
+            <div class="form-group">
+                <label for="regBusiness">Nombre del negocio</label>
+                <input type="text" id="regBusiness" class="form-control" placeholder="Ej: Artesanías El Sol">
+            </div>
+            <div class="form-group">
+                <label for="regPhone">Teléfono de contacto </label>
+                <input type="text" id="regPhone" class="form-control" placeholder="Ej: 099123456">
+            </div>
+            <div class="form-group">
+                <label for="regDescription">Descripción del negocio</label>
+                <textarea id="regDescription" class="form-control" rows="3" placeholder="Qué vendes, tu historia, etc."></textarea>
+            </div>
+            <div class="form-footer">
+                <button class="btn btn-secondary" onclick="showSection('home')">Cancelar</button>
+                <button class="btn btn-primary" onclick="registerMerchant()">Registrarme</button>
+            </div>
+        </div>
+    </section>
+<!-- === SECCIÓN DE FAVORITOS === -->
+<section id="favorites" class="section">
+    <h2 class="section-title">Mis Favoritos</h2>
+    <div class="products-grid" id="favoritesGrid"></div>
+    <div class="no-results-message" id="noFavoritesMessage" style="display: none;">
+        <i class="far fa-heart" style="font-size: 4rem; opacity: 0.4;"></i>
+        <h3>No tienes productos favoritos</h3>
+        <p>¡Haz clic en el corazón ❤️ para guardar tus productos preferidos!</p>
+    </div>
+</section>
+    <!-- === MODAL DE LOGIN === -->
+    <div class="login-modal" id="loginModal">
+        <div class="login-box">
+            <button type="button" class="close-modal-btn" onclick="hideLogin()"><i class="fas fa-times"></i></button>
+            <div class="login-header">
+                <h2>Acceso Comerciantes</h2>
+                <p>Ingresa para gestionar tu puesto</p>
+            </div>
+            <div id="loginMessage" class="login-message"></div>
+            <div class="form-group">
+                <label for="loginEmail">Correo Electrónico</label>
+                <input type="email" id="loginEmail" class="form-control" placeholder="tu@email.com">
+            </div>
+            <div class="form-group">
+                <label for="loginPassword">Contraseña</label>
+                <input type="password" id="loginPassword" class="form-control" placeholder="Tu contraseña">
+            </div>
+            <button class="btn btn-primary" style="width: 100%;" onclick="login()"><i class="fas fa-sign-in-alt"></i> Iniciar Sesión</button>
+        </div>
+    </div>
+    <!-- === MODAL DE FOTO DE PERFIL === -->
+    <div class="login-modal" id="profilePicModal">
+        <div class="login-box">
+            <button type="button" class="close-modal-btn" onclick="hideModal('profilePicModal')"><i class="fas fa-times"></i></button>
+            <div class="login-header">
+                <h2>Actualizar foto de perfil</h2>
+            </div>
+            <div class="form-group">
+                <label>Subir una foto</label>
+                <div class="product-image-upload" id="profilePicUploadArea">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <p>Haz clic o arrastra una imagen aquí</p>
+                </div>
+                <input type="file" id="profilePicInput" accept="image/*" style="display: none;">
+            </div>
+            <div class="form-group">
+                <label>O elige un avatar</label>
+                <div class="avatar-selection" id="avatarSelection"></div>
+            </div>
+            <div class="form-footer">
+                <button class="btn btn-secondary" onclick="hideModal('profilePicModal')">Cancelar</button>
+                <button class="btn btn-primary" onclick="saveProfilePic()">Guardar Foto</button>
+            </div>
+        </div>
+    </div>
+    <!-- === MODAL DE PRODUCTO === -->
+    <div class="login-modal" id="productModal">
+        <div class="login-box">
+            <button type="button" class="close-modal-btn" onclick="hideModal('productModal')"><i class="fas fa-times"></i></button>
+            <div class="login-header">
+                <h2 id="productModalTitle">Agregar Nuevo Producto</h2>
+            </div>
+            <div id="productModalMessage" class="login-message"></div>
+            <div class="form-group">
+                <label>Imagen del Producto</label>
+                <div class="product-image-upload" id="productImageUploadArea">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <p>Haz clic o arrastra una imagen aquí</p>
+                </div>
+                <input type="file" id="productImageInput" accept="image/*" style="display: none;">
+            </div>
+            <div class="form-group">
+                <label for="productName">Nombre del Producto</label>
+                <input type="text" id="productName" class="form-control" placeholder="Ej: Tazas Artesanales">
+            </div>
+            <div class="form-group">
+                <label for="productPrice">Precio ($)</label>
+                <input type="number" id="productPrice" class="form-control" placeholder="1500">
+            </div>
+            <div class="form-group">
+                <label for="productCategory">Categoría</label>
+                <select id="productCategory" class="form-control">
+                    <option value="otros">Otros</option>
+                    <option value="artesanias">Artesanías</option>
+                    <option value="juguetes">Juguetes</option>
+                    <option value="hogar">Hogar</option>
+                    <option value="tecnologia">Tecnología</option>
+                    <option value="moda">Moda</option>
+                    <option value="alimentos">Alimentos</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="productDescription">Descripción</label>
+                <textarea id="productDescription" class="form-control" rows="3" placeholder="Describe tu producto"></textarea>
+            </div>
+            <div class="form-footer">
+                <button class="btn btn-secondary" onclick="hideModal('productModal')">Cancelar</button>
+                <button class="btn btn-primary" onclick="saveProduct()">Guardar Producto</button>
+            </div>
+        </div>
+    </div>
+    <!-- === MODAL DE TEMAS PDF === -->
+    <div class="login-modal" id="exportThemeModal">
+        <div class="login-box">
+            <button type="button" class="close-modal-btn" onclick="hideModal('exportThemeModal')"><i class="fas fa-times"></i></button>
+            <div class="login-header">
+                <h2 id="exportModalTitle">Elige un Diseño para tu Catálogo</h2>
+                <p>Selecciona la plantilla que mejor represente a tu marca.</p>
+            </div>
+            <div id="themeSelectionGrid" class="theme-selection-grid"></div>
+        </div>
+    </div>
+            <!-- === MODAL REDES SOCIALES === -->
+            <div class="login-modal" id="socialsModal">
+                <div class="login-box" style="max-width:520px;">
+                    <button type="button" class="close-modal-btn" onclick="hideModal('socialsModal')"><i class="fas fa-times"></i></button>
+                    <div class="login-header">
+                        <h2>Redes Sociales</h2>
+                        <p>Agrega enlaces a tus redes para mostrarlos en la portada del puesto.</p>
+                    </div>
+                    <div class="form-group">
+                        <label for="socialInstagram"><i class="fab fa-instagram"></i> Instagram</label>
+                        <input id="socialInstagram" class="form-control" placeholder="https://instagram.com/tuusuario">
+                    </div>
+                    <div class="form-group">
+                        <label for="socialFacebook"><i class="fab fa-facebook"></i> Facebook</label>
+                        <input id="socialFacebook" class="form-control" placeholder="https://facebook.com/tuPagina">
+                    </div>
+                    <div class="form-group">
+                        <label for="socialYouTube"><i class="fab fa-youtube"></i> YouTube</label>
+                        <input id="socialYouTube" class="form-control" placeholder="https://youtube.com/channel/xxxx">
+                    </div>
+                    <div class="form-group">
+                        <label for="socialWebsite"><i class="fas fa-link"></i> Sitio Web</label>
+                        <input id="socialWebsite" class="form-control" placeholder="https://tusitio.com">
+                    </div>
+                    <div class="form-footer" style="display:flex; gap:.5rem; justify-content:flex-end;">
+                        <button class="btn btn-secondary" onclick="hideModal('socialsModal')">Cancelar</button>
+                        <button class="btn btn-primary" onclick="saveStoreSocials()">Guardar Redes</button>
+                    </div>
+                </div>
+            </div>
+    <!-- === MODAL DE OPCIONES DE CATÁLOGO === -->
+    <div class="login-modal" id="catalog-options-modal">
+        <div class="login-box">
+            <button type="button" class="close-modal-btn" onclick="hideModal('catalog-options-modal')"><i class="fas fa-times"></i></button>
+            <div class="login-header">
+                <h2>Crear Catálogo</h2>
+                <p>Elige un formato para presentar tus productos.</p>
+            </div>
+            <div class="modal-options" style="display: flex; flex-direction: column; gap: 1rem;">
+                <button id="generate-pdf-btn" class="btn btn-primary" style="width: 100%;">
+                    <i class="fas fa-file-pdf"></i> Generar Catálogo PDF
+                </button>
+                <button id="generate-jpg-btn" class="btn btn-primary" style="width: 100%;">
+                    <i class="fas fa-file-image"></i> Crear Ficha de Producto (JPG)
+                </button>
+            </div>
+        </div>
+    </div>
+    <!-- === MODAL DE BACKUP === -->
+    <div class="login-modal" id="backup-options-modal">
+        <div class="login-box">
+            <button type="button" class="close-modal-btn" onclick="hideModal('backup-options-modal')"><i class="fas fa-times"></i></button>
+            <div class="login-header">
+                <h2>Copia de Seguridad</h2>
+                <p>Exporta tus datos o importa un catálogo existente.</p>
+            </div>
+            <div class="modal-options" style="display: flex; flex-direction: column; gap: 1rem;">
+                <button onclick="exportCatalogToJSON()" class="btn btn-secondary" style="width: 100%;">
+                    <i class="fas fa-download"></i> Exportar a JSON
+                </button>
+                <label for="json-import-input" class="btn btn-secondary" style="width: 100%; text-align: center; box-sizing: border-box;">
+                    <i class="fas fa-upload"></i> Importar desde JSON
+                </label>
+                <input type="file" id="json-import-input" accept=".json" style="display: none;">
+            </div>
+        </div>
+    </div>
+    <!-- === MODAL DE SELECCIÓN DE PRODUCTO === -->
+    <div class="login-modal" id="select-product-modal">
+        <div class="login-box" style="max-width: 800px; max-height: 80vh; overflow-y: auto;">
+            <button type="button" class="close-modal-btn" onclick="hideModal('select-product-modal')"><i class="fas fa-times"></i></button>
+            <div class="login-header">
+                <h2>Crear Ficha de Producto</h2>
+                <p>Selecciona un producto para generar su ficha individual.</p>
+            </div>
+            <div id="product-selection-list" class="product-selection-grid">
+                <!-- Los productos se cargarán aquí con JavaScript -->
+            </div>
+        </div>
+    </div>
+</main>
+    <!-- FOOTER -->
+    <footer class="footer">
+        <p>Únete a la comunidad de pequeños comerciantes que ya están creciendo con La Posta</p>
+        <p class="copyright">&copy; 2025 La Posta. Todos los derechos reservados.</p>
+    </footer>
+    <!-- BOTONES FIJOS -->
+    <button class="theme-toggle" id="themeToggle" aria-label="Cambiar tema">
+        <i class="fas fa-moon"></i>
+        <i class="fas fa-sun"></i>
+    </button>
+
+    <!-- === BOTÓN FLOTANTE DE WHATSAPP (IZQUIERDA) CON MENSAJE PREDEFINIDO === -->
+    <div class="whatsapp-float-container">
+        <a href="https://wa.me/59894691690?text=estoy%20interesado.%20Quiero%20registrarme%20en%20la%20feria!" target="_blank" class="whatsapp-float" aria-label="Contactar por WhatsApp">
+            <i class="fab fa-whatsapp"></i>
+        </a>
+    </div>
+
+    <!-- === LIGHTBOX ACTUALIZADO === -->
+    <div id="imageLightbox" class="image-lightbox">
+        <span class="lightbox-close" onclick="hideImageLightbox()">&times;</span>
+        <!-- Imagen principal -->
+        <div class="lightbox-image-container">
+            <img class="lightbox-content" id="lightboxImg" alt="Producto">
+            <!-- Botones de navegación (solo en móvil) -->
+            <button class="nav-btn nav-btn-left" onclick="prevProduct()" aria-label="Producto anterior">
+                <i class="fas fa-chevron-left"></i>
+            </button>
+            <button class="nav-btn nav-btn-right" onclick="nextProduct()" aria-label="Siguiente producto">
+                <i class="fas fa-chevron-right"></i>
+            </button>
+        </div>
+        <!-- Loading spinner -->
+        <div class="lightbox-loading" id="lightboxLoadingSpinner">
+            <i class="fas fa-spinner fa-spin"></i>
+            <p>Cargando imagen...</p>
+        </div>
+        <!-- Panel de información -->
+        <div class="lightbox-overlay-info" id="lightboxOverlayInfo" style="display: none;">
+            <h2 id="lightboxProductName" class="lightbox-product-name">Nombre del producto</h2>
+            <div class="lightbox-product-price" id="lightboxProductPrice">$0.00</div>
+            <p id="lightboxProductDescription" class="lightbox-product-description">Descripción del producto.</p>
+        </div>
+        <!-- Botón de WhatsApp -->
+        <a href="#" id="lightboxWhatsappBtn" class="lightbox-whatsapp-modern-btn" target="_blank" style="display: none;">
+            <i class="fab fa-whatsapp"></i>
+            <span class="whatsapp-btn-text">Contactar vendedor</span>
+        </a>
+        <!-- Botón "Ir a este puesto" -->
+        <button id="lightboxStoreBtn" class="lightbox-action-btn store-btn" style="display: none; position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%);">
+            <i class="fas fa-store"></i> Ver todos los productos
+        </button>
+    </div>
+
+    <!-- PANEL DEL CARRITO -->
+    <div class="cart-panel" id="cartPanel">
+        <div class="cart-header">
+            <h3><i class="fas fa-shopping-cart"></i> Mis Pedidos por Vendedor</h3>
+            <button class="close-cart-btn" onclick="toggleCart()"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="cart-items" id="cartItemsContainer">
+            <p class="empty-cart-message">Tu lista de contactos está vacía.</p>
+        </div>
+        <div class="cart-footer">
+            <div class="cart-footer-info">
+                <i class="fas fa-info-circle"></i> Contacta directamente a cada vendedor para coordinar pago y entrega.
+            </div>
+            <button class="btn btn-secondary" onclick="clearCart()" style="width: 100%; margin-top: 1rem;">
+                <i class="fas fa-trash"></i> Vaciar Lista
+            </button>
+        </div>
+    </div>
+    <!-- OVERLAYS -->
+    <div class="cart-overlay" id="cartOverlay" onclick="toggleCart()"></div>
+    <div class="mobile-cart-badge" id="mobileCartBadge" onclick="toggleCart()" style="display: none;">
+        <i class="fas fa-shopping-cart"></i>
+        <span class="mobile-cart-count" id="mobileCartCount">0</span>
+    </div>
+    <div id="runnerOverlay" class="runner-overlay">
+        <div class="runner-character">
+            <i class="fas fa-running"></i>
+        </div>
+        <p class="runner-message">¡Estoy trayendo tus productos!</p>
+    </div>
+    <div id="globalLoadingOverlay" class="global-loading">
+        <div class="loading-box">
+            <i class="fas fa-spinner fa-spin"></i>
+            <p>Generando catálogo, un momento por favor...</p>
+        </div>
+    </div>
+<!-- === MODAL DE DESCRIPCIÓN COMPLETA (PARA MIS PRODUCTOS) === -->
+<div class="login-modal" id="fullProductDescModal">
+    <div class="login-box" style="max-width: 600px; max-height: 80vh;">
+        <button type="button" class="close-modal-btn" onclick="hideModal('fullProductDescModal')">
+            <i class="fas fa-times"></i>
+        </button>
+        <div class="login-header">
+            <h2>Descripción del producto</h2>
+        </div>
+        <div id="fullProductDescContent" style="padding: 1rem; line-height: 1.6; color: var(--text-primary); max-height: 60vh; overflow-y: auto; white-space: pre-wrap;"></div>
+    </div>
+</div>
+<!-- Modal de bienvenida -->
+<div id="welcomeModal" class="modal-overlay">
+  <div class="modal-content">
+    <h2>¡Bienvenido/a a La Posta!</h2>
+    <p>👋 Hola! Soy Ale <br>
+       No dudes en preguntarme lo que sea acerca de la La Posta. ¿Quieres comprar? ¿vender?</p>
+    <!-- Burbuja ilustrativa del chatbot -->
+    <div id="welcomeChatbotPreview" style="
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), var(--cyan));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 24px;
+      margin: 20px auto;
+      box-shadow: var(--shadow-lg);
+    ">
+      <i class="fab fa-whatsapp"></i>
+    </div>
+    <p><strong>💡 Puedes consultarme en cualquier momento desde la burbuja en la esquina inferior izquierda</strong></p>
+    <button id="closeModalBtn">¡Entendido!</button>
+  </div>
+</div>
+    <!-- LIBRERÍAS EXTERNAS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/browser-image-compression@2.0.1/dist/browser-image-compression.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.7/dist/umd/supabase.min.js"></script>
+<!-- Lucide Icons -->
+<script type="module">
+    import { createIcons, icons } from "https://cdn.jsdelivr.net/npm/lucide@0.453.0/+esm";
+    createIcons({ icons });
+</script>
+  <!-- SCRIPT DE SUPABASE - CARGA PRIMERO -->
+  <script src="analytics.js"></script>
+    <!-- SCRIPTS -->
+    <script src="script.js" defer></script>
+    <script src="products.js" defer></script>
+    <script src="cart.js" defer></script>
+    <script src="catalog.js" defer></script>
+<script src="demo.js" defer></script>
+<script src="cajas.js" defer></script>
+<!-- === MODAL DE DESCRIPCIÓN COMPLETA === -->
+<div class="login-modal" id="fullDescriptionModal">
+    <div class="login-box" style="max-width: 600px; max-height: 80vh;">
+        <button type="button" class="close-modal-btn" onclick="hideModal('fullDescriptionModal')">
+            <i class="fas fa-times"></i>
+        </button>
+        <div class="login-header">
+            <h2>Descripción completa</h2>
+        </div>
+        <div id="fullDescriptionContent" style="padding: 1rem; line-height: 1.6; color: var(--text-primary); max-height: 60vh; overflow-y: auto; white-space: pre-wrap;"></div>
+    </div>
+</div>
+<script>
+function showWelcomeModal() {
+    const modal = document.getElementById('welcomeModal');
+    if (modal) {
+        modal.style.display = 'flex';
+        document.body.classList.add('welcome-modal-open');
+    }
+}
+function hideWelcomeModal() {
+    const modal = document.getElementById('welcomeModal');
+    // El botón del chatbot ya no existe, así que lo comentamos
+    // const chatbotBtn = document.getElementById('chatbotToggleBtn');
+    const preview = document.getElementById('welcomeChatbotPreview');
+    if (!modal || !preview) return;
+    // Desvanecer y ocultar el modal
+    modal.style.opacity = '0';
+    setTimeout(() => {
+        modal.style.display = 'none';
+        document.body.classList.remove('welcome-modal-open');
+    }, 300);
+    // Animación del modal al nuevo botón de WhatsApp (izquierda)
+    if (typeof gsap !== 'undefined') {
+        const flyingBubble = preview.cloneNode(true);
+        flyingBubble.style.position = 'fixed';
+        flyingBubble.style.zIndex = '9999';
+        flyingBubble.style.pointerEvents = 'none';
+        flyingBubble.style.margin = '0';
+        flyingBubble.style.boxShadow = '0 8px 24px rgba(99, 102, 241, 0.6)';
+        flyingBubble.style.borderRadius = '50%';
+        flyingBubble.style.width = '60px';
+        flyingBubble.style.height = '60px';
+        flyingBubble.style.display = 'flex';
+        flyingBubble.style.alignItems = 'center';
+        flyingBubble.style.justifyContent = 'center';
+        flyingBubble.style.color = 'white';
+        flyingBubble.style.fontSize = '24px';
+        flyingBubble.style.opacity = '1'; // Inicia visible
+        // Posición inicial (centro del modal)
+        const modalRect = modal.getBoundingClientRect();
+        const startX = modalRect.left + modalRect.width / 2 - 30;
+        const startY = modalRect.top + modalRect.height / 2 - 30;
+        // Posición final (esquina inferior izquierda, donde está el nuevo botón de WA)
+        const waBtn = document.querySelector('.whatsapp-float');
+        if (waBtn) {
+            const finalRect = waBtn.getBoundingClientRect();
+            const endX = finalRect.left + window.scrollX;
+            const endY = finalRect.top + window.scrollY;
+
+            document.body.appendChild(flyingBubble);
+            flyingBubble.style.left = startX + 'px';
+            flyingBubble.style.top = startY + 'px';
+
+            // Animación con GSAP: mover + desvanecer
+            gsap.to(flyingBubble, {
+                x: endX - startX,
+                y: endY - startY,
+                opacity: 0, // 👈 se desvanece al llegar
+                scale: 1,
+                duration: 0.8,
+                ease: "power2.out",
+                onComplete: () => {
+                    flyingBubble.remove();
+                    // Asegurar que el botón de WA esté visible
+                    waBtn.style.visibility = 'visible';
+                    waBtn.style.opacity = '1';
+                }
+            });
+        } else {
+            // Si no se encuentra el botón de WA, simplemente eliminar la burbuja
+            flyingBubble.remove();
+        }
+    }
+}
+document.addEventListener('DOMContentLoaded', () => {
+    const modal = document.getElementById('welcomeModal');
+    const closeBtn = document.getElementById('closeModalBtn');
+    const logo = document.querySelector('.logo');
+    // Mostrar solo la primera vez
+    if (!localStorage.getItem('welcomeModalShown')) {
+        setTimeout(showWelcomeModal, 600);
+        localStorage.setItem('welcomeModalShown', 'true');
+    }
+    // Cerrar con botón
+    if (closeBtn) {
+        closeBtn.addEventListener('click', hideWelcomeModal);
+    }
+    // Cerrar al hacer clic fuera
+    if (modal) {
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) hideWelcomeModal();
+        });
+    }
+    // Mostrar al hacer clic en el LOGO
+    if (logo) {
+        logo.addEventListener('click', (e) => {
+            e.preventDefault();
+            showSection('home');
+            setTimeout(showWelcomeModal, 300);
+        });
+    }
+});
+// === EVENTOS PERSONALIZADOS PARA WHATSAPP Y FACEBOOK ===
+document.addEventListener('click', function(e) {
+    // Detectar clic en enlaces de WhatsApp
+    if (e.target.closest('a[href^="https://wa.me"], a[href^="https://api.whatsapp.com"], .btn-whatsapp, .lightbox-whatsapp-modern-btn, .whatsapp-float')) {
+        const element = e.target.closest('a, .btn-whatsapp, .lightbox-whatsapp-modern-btn, .whatsapp-float');
+        const href = element?.href || '';
+        gtag('event', 'click_whatsapp', {
+            event_category: 'Contacto',
+            event_label: href,
+            value: 1
+        });
+        console.log('GA4: WhatsApp click trackeado', href);
+    }
+    // Detectar clic en enlaces de Facebook
+    if (e.target.closest('a[href*="facebook.com"], #vendorSocialsContainer .facebook')) {
+        const element = e.target.closest('a, .facebook');
+        const href = element?.href || '';
+        gtag('event', 'click_facebook', {
+            event_category: 'Redes Sociales',
+            event_label: href,
+            value: 1
+        });
+        console.log('GA4: Facebook click trackeado', href);
+    }
+});
+</script>
+</body>
+</html>
