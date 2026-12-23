@@ -139,7 +139,7 @@ window.updateCartUI = function() {
     }
     const vendorsMap = {};
     shoppingCart.forEach(item => {
-        if (!item.vendorId) return;
+        if (!item.vendorId) item.vendorId = 'demo';
         if (!vendorsMap[item.vendorId]) {
             vendorsMap[item.vendorId] = {
                 vendorName: item.vendorName || 'Vendedor desconocido',
@@ -189,7 +189,7 @@ window.updateCartUI = function() {
                 </div>
                 <div class="cart-vendor-actions">
                     <button class="btn btn-whatsapp" onclick="contactVendorViaWhatsApp('${vendor.vendorId}', ${JSON.stringify(vendor.items).replace(/"/g, '&quot;')})">
-                        <i class="fab fa-whatsapp"></i> Contactar con ${vendor.vendorName}
+                        <i class="fab fa-whatsapp"></i> ${vendor.vendorId==='demo' ? 'Ver resumen del pedido' : 'Contactar con ' + vendor.vendorName}
                     </button>
                 </div>
             </div>
@@ -202,6 +202,12 @@ window.updateCartUI = function() {
  * Abre un chat de WhatsApp con un vendedor incluyendo los productos seleccionados.
  */
 window.contactVendorViaWhatsApp = async function(vendorId, items) {
+    if (vendorId === 'demo' || !vendorId) {
+        const lines = items.map(i=>`- ${i.name} x${i.quantity}: $${(i.price*i.quantity).toFixed(2)}`);
+        const total = items.reduce((a,i)=>a+i.price*i.quantity,0);
+        showToast('Productos de ejemplo: ' + lines.join(' · ') + ' — Total $' + total.toFixed(2) + '. Cuando haya vendedores reales, el pedido va directo a su WhatsApp.', 'info');
+        return;
+    }
     try {
         const supabaseClient = getSupabase();
         const { data: vendorData, error } = await supabaseClient

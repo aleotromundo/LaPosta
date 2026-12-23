@@ -48,6 +48,12 @@ function normalizeProductRow(row) {
         imageBase64: row.image_base64 || row.imageBase64 || null,
         imageUrl: row.image_url || row.imageUrl || null,
         imageStoragePath: row.image_storage_path || row.imageStoragePath || null,
+        images: (()=>{ const arr=[]; const push=v=>{ if(v && !arr.includes(v)) arr.push(v); };
+            if(Array.isArray(row.images)) row.images.forEach(push);
+            if(typeof row.images==='string'){ try{ const p=JSON.parse(row.images); if(Array.isArray(p)) p.forEach(push);}catch(e){} }
+            if(Array.isArray(row.image_urls)) row.image_urls.forEach(push);
+            push(row.image_url||row.imageUrl); push(row.image_base64||row.imageBase64);
+            return arr; })(),
         published: typeof row.published !== 'undefined' ? row.published : true,
         createdAt: row.created_at || row.createdAt || null
     };
@@ -184,8 +190,14 @@ function setupProductPagination(container, allProducts) {
     renderPage();
 }
 function renderProductCard(container, product) {
+    (window.__productsById = window.__productsById || {})[product.id] = product;
     const card = document.createElement('div');
     card.className = 'product-card';
+    card.style.cursor = 'pointer';
+    card.addEventListener('click', (e) => {
+        if (e.target.closest('button, a')) return;
+        if (typeof window.openProductView === 'function') window.openProductView(product);
+    });
     const imgSrc = product.imageUrl || product.imageBase64 || '';
     const hasImage = !!imgSrc;
     const isNew = product.createdAt && (Date.now() - new Date(product.createdAt).getTime()) < 48 * 3600 * 1000;
@@ -219,7 +231,7 @@ function renderProductCard(container, product) {
     `;
     card.innerHTML = `
         <div class="product-image" 
-             ${hasImage ? `style="background-image: url('${imgSrc}')" onclick="showImageLightbox('${imgSrc}', { name: '${product.name.replace(/'/g, "\\'")}', price: ${product.price || 0}, vendorId: '${product.vendorId || ''}', id: '${product.id}', category: '${product.category}' })"` : ''}>
+             ${hasImage ? `style="background-image: url('${imgSrc}')"` : ''}>
             ${!hasImage ? '<i class="fas fa-shopping-bag"></i>' : ''}
             ${isNew ? '<span class="product-badge-new">Nuevo</span>' : ''}
             ${conditionLabel ? `<span class="product-badge-condition">${conditionLabel}</span>` : ''}

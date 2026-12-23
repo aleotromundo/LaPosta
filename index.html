@@ -703,6 +703,70 @@
         </button>
     </div>
 
+
+    <!-- === VISTA DE PRODUCTO (estilo Mercado Libre, como en la foto) === -->
+    <div id="productView" class="product-view" style="display:none;" role="dialog" aria-modal="true" aria-label="Detalle del producto">
+        <button type="button" class="pv-close" onclick="closeProductView()" aria-label="Cerrar"><i class="fas fa-times"></i></button>
+        <div class="pv-card">
+            <div class="pv-topbar">
+                <button type="button" class="pv-back" onclick="closeProductView()"><i class="fas fa-arrow-left"></i> Volver al listado</button>
+                <span id="pvCrumb" class="pv-crumb"></span>
+            </div>
+            <div class="pv-body">
+                <div class="pv-gallery">
+                    <div id="pvThumbs" class="pv-thumbs"></div>
+                    <div class="pv-main">
+                        <img id="pvMainImg" alt="Producto">
+                        <span id="pvExampleBadge" class="demo-badge" style="display:none;">Ejemplo</span>
+                        <button type="button" class="pv-nav pv-prev" onclick="pvStep(-1)" aria-label="Foto anterior"><i class="fas fa-chevron-left"></i></button>
+                        <button type="button" class="pv-nav pv-next" onclick="pvStep(1)" aria-label="Foto siguiente"><i class="fas fa-chevron-right"></i></button>
+                        <span id="pvCounter" class="pv-counter"></span>
+                    </div>
+                </div>
+                <div class="pv-info">
+                    <p id="pvCondition" class="pv-condition"></p>
+                    <h2 id="pvName" class="pv-name"></h2>
+                    <div id="pvPrice" class="pv-price"></div>
+                    <p id="pvMeta" class="pv-meta"></p>
+                    <h3 class="pv-desc-title">Descripción</h3>
+                    <p id="pvDescription" class="pv-description"></p>
+                </div>
+                <aside class="pv-buybox">
+                    <p class="pv-buy-title"><i class="fas fa-handshake"></i> Trato directo</p>
+                    <p class="pv-buy-text">Hablás directo con <b id="pvVendorName">el vendedor</b>. Coordinás pago y entrega por WhatsApp, sin intermediarios.</p>
+                    <label class="pv-qty-label" for="pvQty">Cantidad</label>
+                    <select id="pvQty" class="pv-qty">
+                        <option value="1">1 unidad</option><option value="2">2 unidades</option><option value="3">3 unidades</option>
+                        <option value="4">4 unidades</option><option value="5">5 unidades</option><option value="6">6 unidades</option>
+                        <option value="7">7 unidades</option><option value="8">8 unidades</option><option value="9">9 unidades</option><option value="10">10 unidades</option>
+                    </select>
+                    <button type="button" id="pvAddBtn" class="btn pv-buy-now" onclick="pvAddToCart(this)"><i class="fas fa-cart-plus"></i> Agregar al carrito</button>
+                    <a id="pvWhatsBtn" class="btn pv-addcart" href="#" target="_blank" rel="noopener"><i class="fab fa-whatsapp"></i> Contactar por WhatsApp</a>
+                    <p class="pv-note"><i class="fas fa-shield-alt"></i> El carrito guarda tu selección y coordinás directo con el vendedor.</p>
+                </aside>
+            </div>
+            <section id="pvSellerSection" class="pv-seller-section" style="display:none;">
+                <div class="pv-section-heading">
+                    <h3 id="pvSellerProductsTitle">Más productos del vendedor</h3>
+                    <button type="button" id="pvSellerPageBtn" class="pv-text-link">Ir a la página del vendedor <i class="fas fa-arrow-right"></i></button>
+                </div>
+                <div id="pvSellerProducts" class="pv-related-grid"></div>
+            </section>
+            <section class="pv-questions-section">
+                <h3>Preguntas y respuestas</h3>
+                <p id="pvQuestionsHint" class="pv-questions-hint">¿Tenés dudas sobre este producto? Consultale directamente al vendedor.</p>
+                <div id="pvQuestionsEmpty" class="pv-questions-empty">Todavía no hay preguntas publicadas. Podés enviarle una consulta al vendedor por WhatsApp.</div>
+                <form id="pvQuestionForm" class="pv-question-form">
+                    <label for="pvQuestionInput">Hacer una pregunta</label>
+                    <div class="pv-question-row">
+                        <input id="pvQuestionInput" type="text" maxlength="500" placeholder="Escribí tu pregunta..." required>
+                        <button type="submit" class="btn pv-question-submit"><i class="fab fa-whatsapp"></i> Preguntar</button>
+                    </div>
+                    <small>La consulta se envía en privado por WhatsApp; no se publica en esta página.</small>
+                </form>
+            </section>
+        </div>
+    </div>
     <!-- PANEL DEL CARRITO -->
     <div class="cart-panel" id="cartPanel">
         <div class="cart-header">
@@ -796,6 +860,8 @@
     <script src="products.js" defer></script>
     <script src="cart.js" defer></script>
     <script src="catalog.js" defer></script>
+    <script src="product-view.js" defer></script>
+    <script src="demo.js" defer></script>
 <script src="cajas.js" defer></script>
 <!-- === MODAL DE DESCRIPCIÓN COMPLETA === -->
 <div class="login-modal" id="fullDescriptionModal">
