@@ -156,6 +156,7 @@ function renderProductCard(container, product) {
     card.className = 'product-card';
     const imgSrc = product.imageUrl || product.imageBase64 || '';
     const hasImage = !!imgSrc;
+    const isNew = product.createdAt && (Date.now() - new Date(product.createdAt).getTime()) < 48 * 3600 * 1000;
     // ✅ Escapar correctamente el JSON para evitar errores
     const escapedProductJson = JSON.stringify(product)
         .replace(/"/g, '&quot;')
@@ -184,6 +185,7 @@ function renderProductCard(container, product) {
         <div class="product-image" 
              ${hasImage ? `style="background-image: url('${imgSrc}')" onclick="showImageLightbox('${imgSrc}', { name: '${product.name.replace(/'/g, "\\'")}', price: ${product.price || 0}, vendorId: '${product.vendorId || ''}', id: '${product.id}', category: '${product.category}' })"` : ''}>
             ${!hasImage ? '<i class="fas fa-shopping-bag"></i>' : ''}
+            ${isNew ? '<span class="product-badge-new">Nuevo</span>' : ''}
             <button class="btn-add-to-cart-overlay" onclick="event.stopPropagation(); addToCartWithAnimation(this, ${escapedProductJson})">
                 <i class="fas fa-cart-plus"></i>
             </button>
@@ -908,6 +910,7 @@ async function applyFilters() {
                        vendor.includes(currentSearchText);
             });
         }
+        products = filterByPriceRange(products);
         hideRunnerOverlay();
         if (products.length === 0) {
             productsGrid.style.display = 'none';
@@ -960,6 +963,16 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 // Variable global para guardar el orden actual
 let currentPriceOrder = null;
+// Filtro por rango de precios (inputs Desde/Hasta del dropdown de Precio)
+function filterByPriceRange(products) {
+    const min = parseFloat(document.getElementById('priceMin')?.value);
+    const max = parseFloat(document.getElementById('priceMax')?.value);
+    return products.filter(p => (isNaN(min) || p.price >= min) && (isNaN(max) || p.price <= max));
+}
+window.applyPriceRange = function() {
+    if (currentPriceOrder) sortByPrice(currentPriceOrder);
+    else applyFilters();
+};
 // Función de ordenamiento por precio
 window.sortByPrice = async function(order) {
     currentPriceOrder = order;
@@ -979,7 +992,9 @@ window.sortByPrice = async function(order) {
         if (currentCategory !== 'all') {
             q = q.eq('category', currentCategory);
         }
-        q = q.order('price', { ascending: order === 'asc' });
+        if (order === 'name') q = q.order('name', { ascending: true });
+        else if (order === 'asc' || order === 'desc') q = q.order('price', { ascending: order === 'asc' });
+        else q = q.order('created_at', { ascending: false });
         const { data, error } = await q;
         if (error) throw error;
         let products = (data || []).map(r => normalizeProductRow(r));
@@ -993,6 +1008,7 @@ window.sortByPrice = async function(order) {
                        vendor.includes(currentSearchText);
             });
         }
+        products = filterByPriceRange(products);
         hideRunnerOverlay();
         if (products.length === 0) {
             productsGrid.style.display = 'none';
@@ -1001,7 +1017,7 @@ window.sortByPrice = async function(order) {
         } else {
             productsGrid.style.display = 'grid';
             noResultsMessage.style.display = 'none';
-            const orderText = order === 'asc' ? 'menor a mayor precio' : 'mayor a menor precio';
+            const orderText = order === 'asc' ? 'menor a mayor precio' : order === 'desc' ? 'mayor a menor precio' : order === 'name' ? 'nombre A-Z' : 'más recientes';
             const categoryText = currentCategory === 'all' ? 'todos los productos' : `categoría "${currentCategory}"`;
             const searchText = currentSearchText ? ` con "${currentSearchText}"` : '';
             resultsCount.textContent = `Mostrando ${products.length} producto${products.length !== 1 ? 's' : ''} en ${categoryText}${searchText} (${orderText})`;

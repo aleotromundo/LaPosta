@@ -5,6 +5,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>La Posta, trato directo</title>
+    <meta name="description" content="Comprá y vendé de frente: productos de comerciantes locales, trato directo por WhatsApp.">
+    <meta property="og:title" content="La Posta, trato directo">
+    <meta property="og:description" content="Comprá y vendé de frente: productos de comerciantes locales, trato directo por WhatsApp.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://laposta-umber.vercel.app/">
+    <meta property="og:image" content="https://laposta-umber.vercel.app/logo.svg">
+    <meta name="twitter:card" content="summary">
     <!-- Estilos externos -->
     <link rel="stylesheet" href="style.css">
     <!-- Iconos de Font Awesome -->
@@ -224,12 +231,23 @@
                             <i class="fas fa-dollar-sign"></i> Precio <i class="fas fa-chevron-down"></i>
                         </button>
                         <div class="dropdown-content" id="priceDropdownContent">
+                            <button onclick="sortByPrice('recent')">
+                                <i class="fas fa-clock"></i> Más recientes
+                            </button>
                             <button onclick="sortByPrice('desc')">
                                 <i class="fas fa-sort-amount-down"></i> Mayor a menor
                             </button>
                             <button onclick="sortByPrice('asc')">
                                 <i class="fas fa-sort-amount-up"></i> Menor a mayor
                             </button>
+                            <button onclick="sortByPrice('name')">
+                                <i class="fas fa-sort-alpha-down"></i> Nombre A-Z
+                            </button>
+                            <div class="price-range">
+                                <input type="number" id="priceMin" placeholder="Desde $" min="0">
+                                <input type="number" id="priceMax" placeholder="Hasta $" min="0">
+                                <button onclick="applyPriceRange()">Aplicar</button>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -740,7 +758,6 @@
     <script src="products.js" defer></script>
     <script src="cart.js" defer></script>
     <script src="catalog.js" defer></script>
-<script src="demo.js" defer></script>
 <script src="cajas.js" defer></script>
 <!-- === MODAL DE DESCRIPCIÓN COMPLETA === -->
 <div class="login-modal" id="fullDescriptionModal">
