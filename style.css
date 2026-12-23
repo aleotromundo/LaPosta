@@ -347,11 +347,11 @@ body[data-theme="dark"]::before {
 /* Imagen del logo cuando se usa un asset externo */
 #siteLogoImg, .site-logo-img {
     width: auto; /* keep aspect ratio */
-    height: 52px;
-    max-height: 52px;
+    height: 54px;
+    max-height: 54px;
     object-fit: contain;
-    display: inline-block;
-    vertical-align: middle;
+    display: block;
+    flex: 0 0 auto;
 }
 .brand-name {
     font-weight: 800;
@@ -379,7 +379,6 @@ body[data-theme="dark"]::before {
     .site-logo-svg { width: 40px; height: 40px; }
     .site-logo-svg .logo-text { font-size: 7px; }
     #siteLogoImg, .site-logo-img { height: 40px; max-height: 40px; }
-    .brand-name { font-size: 1.05rem; }
 }
 
 /* Small periodic sparkle: visible briefly every 33 seconds */
