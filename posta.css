@@ -72,11 +72,3 @@ img[src="logo.png"]{filter:drop-shadow(0 2px 6px rgba(0,0,0,.45))}
 .brand-gift{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;flex:0 0 auto;border-radius:8px;background:linear-gradient(145deg,#ffd400,#ff9d00);color:#0a0a2e;font-size:1.05rem;box-shadow:0 3px 10px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.6)}
 @media (max-width:767px){.brand-gift{width:30px;height:30px;font-size:.95rem}}
 @media (max-width:420px){.brand-gift{width:27px;height:27px;font-size:.85rem}.brand-name{font-size:1.15rem}}
-/* Tagline arriba en la barra de navegacion: elemento separado del logo, misma linea */
-.nav-tagline{display:inline-flex;align-items:center;justify-content:center;gap:.45rem;flex:1 1 auto;min-width:0;font-family:'Lilita One','Anton',Impact,sans-serif;font-size:1.2rem;letter-spacing:.02em;line-height:1;color:#fff;white-space:nowrap;padding:.5rem .5rem;text-align:center}
-.nav-tagline .brand-sep{color:#fff;opacity:.9}
-.nav-tagline .brand-tagline{color:#fff;text-shadow:1px 1px 0 #0a0a2e,0 2px 6px rgba(0,0,0,.35)}
-.nav-tagline .brand-gift{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;flex:0 0 auto;border-radius:8px;background:linear-gradient(145deg,#ffd400,#ff9d00);color:#0a0a2e;font-size:1rem;box-shadow:0 3px 10px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.6)}
-@media (max-width:1023px){.nav-tagline{font-size:1.05rem}}
-@media (max-width:767px){.nav-tagline{font-size:.95rem;padding:.5rem .25rem}.nav-tagline .brand-gift{width:28px;height:28px;font-size:.9rem}}
-@media (max-width:420px){.nav-tagline{font-size:.82rem;gap:.3rem}.nav-tagline .brand-gift{width:25px;height:25px;font-size:.8rem}}
