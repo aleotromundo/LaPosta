@@ -435,13 +435,31 @@
         <p>¡Haz clic en el corazón ❤️ para guardar tus productos preferidos!</p>
     </div>
 </section>
+    <!-- === MODAL VENDER === -->
+    <div class="login-modal" id="sellModal">
+        <div class="login-box sell-box">
+            <button type="button" class="close-modal-btn" onclick="hideSell()"><i class="fas fa-times"></i></button>
+            <div class="sell-logo">
+                <img src="logo.png" alt="Logo La Posta" width="640" height="606">
+            </div>
+            <div class="login-header">
+                <h2>¡Hola!</h2>
+                <p>Para vender, ingresá a tu cuenta</p>
+            </div>
+            <div class="sell-actions">
+                <button type="button" class="btn btn-primary sell-btn" onclick="goCreateAccount()"><i class="fas fa-user-plus"></i> Crear cuenta</button>
+                <button type="button" class="btn btn-secondary sell-btn" onclick="goLogin()"><i class="fas fa-sign-in-alt"></i> Ingresar</button>
+            </div>
+            <p class="sell-switch">¿Ya tenés cuenta? <a href="#" onclick="event.preventDefault(); goLogin();">Ingresá acá</a></p>
+        </div>
+    </div>
     <!-- === MODAL DE LOGIN === -->
     <div class="login-modal" id="loginModal">
         <div class="login-box">
             <button type="button" class="close-modal-btn" onclick="hideLogin()"><i class="fas fa-times"></i></button>
             <div class="login-header">
-                <h2>Acceso Comerciantes</h2>
-                <p>Ingresa para gestionar tu puesto</p>
+                <h2>Ingresar a tu cuenta</h2>
+                <p>Ingresá para vender y gestionar tu puesto</p>
             </div>
             <div id="loginMessage" class="login-message"></div>
             <div class="form-group">
@@ -452,7 +470,8 @@
                 <label for="loginPassword">Contraseña</label>
                 <input type="password" id="loginPassword" class="form-control" placeholder="Tu contraseña">
             </div>
-            <button class="btn btn-primary" style="width: 100%;" onclick="login()"><i class="fas fa-sign-in-alt"></i> Iniciar Sesión</button>
+            <button class="btn btn-primary" style="width: 100%;" onclick="login()"><i class="fas fa-sign-in-alt"></i> Ingresar</button>
+            <p class="sell-switch">¿Todavía no tenés cuenta? <a href="#" onclick="event.preventDefault(); goCreateAccount();">Creá tu cuenta para vender</a></p>
         </div>
     </div>
     <!-- === MODAL DE FOTO DE PERFIL === -->

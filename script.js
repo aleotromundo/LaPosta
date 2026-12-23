@@ -442,6 +442,10 @@ window.showSection = function(sectionId) {
 };
 window.showLogin = function() { document.getElementById('loginModal').style.display = 'flex'; };
 window.hideLogin = function() { document.getElementById('loginModal').style.display = 'none'; };
+window.showSell = function() { document.getElementById('sellModal').style.display = 'flex'; };
+window.hideSell = function() { document.getElementById('sellModal').style.display = 'none'; };
+window.goLogin = function() { hideSell(); showLogin(); };
+window.goCreateAccount = function() { hideSell(); hideLogin(); showSection('register'); };
 window.hideModal = function(modalId) {
     const modal = document.getElementById(modalId);
     if (modal) modal.style.display = 'none';
@@ -1155,9 +1159,9 @@ function updateAuthUI() {
         storeLink.style.display = 'none';
     } else {
         authContainer.innerHTML = `
-            <a href="#" class="nav-link" onclick="showLogin()">
-                <i class="fas fa-sign-in-alt"></i>
-                <span>Iniciar sesión</span>
+            <a href="#" class="nav-link" onclick="event.preventDefault(); showSell()">
+                <i class="fas fa-store"></i>
+                <span>Vender</span>
             </a>
         `;
         profileLink.style.display = 'none';
