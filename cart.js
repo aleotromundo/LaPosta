@@ -181,10 +181,10 @@ window.updateCartUI = function() {
                                 <i class="fas fa-trash"></i>
                             </button>
                         </div>
-                        <button type="button" class="cart-item-whatsapp" onclick="contactProductViaWhatsApp('${item.id}')">
-                            <i class="fab fa-whatsapp"></i> Preguntar por este producto
-                        </button>
                     </div>
+                    <button type="button" class="cart-item-whatsapp" onclick="contactProductViaWhatsApp('${item.id}')">
+                        <i class="fab fa-whatsapp"></i> Preguntar por este producto
+                    </button>
                 </div>
             `;
         });

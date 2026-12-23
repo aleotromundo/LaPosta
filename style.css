@@ -1821,8 +1821,10 @@ body[data-theme="dark"] .floating-cart-btn {
 .cart-item-whatsapp {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
+    flex: 0 0 132px;
     gap: 0.4rem;
-    margin-top: 0.55rem;
+    margin: 0 0 0 0.75rem;
     padding: 0.45rem 0.7rem;
     border: 1px solid #25D366;
     border-radius: 6px;
@@ -1830,6 +1832,8 @@ body[data-theme="dark"] .floating-cart-btn {
     color: #128C4A;
     font-size: 0.86rem;
     font-weight: 600;
+    line-height: 1.25;
+    text-align: center;
     cursor: pointer;
     transition: background 0.2s, color 0.2s;
 }
@@ -3551,6 +3555,8 @@ body.welcome-modal-open .chatbot-toggle {
 
     .cart-item-whatsapp {
         width: 100%;
+        flex: 0 0 auto;
+        margin: 0.5rem 0 0;
         justify-content: center;
     }
 
