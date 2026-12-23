@@ -3088,6 +3088,15 @@ body[data-theme="dark"] .btn-favorite.active {
     font-weight: bold;
     box-shadow: var(--shadow-sm);
 }
+@media (min-width: 768px) {
+    .nav-container {
+        flex: 1;
+    }
+
+    .nav-container .favorites-icon {
+        margin-left: auto;
+    }
+}
 /* === MODAL DE BIENVENIDA === */
 .modal-overlay {
   position: fixed;
