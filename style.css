@@ -347,11 +347,9 @@ body[data-theme="dark"]::before {
 /* Imagen del logo cuando se usa un asset externo */
 #siteLogoImg, .site-logo-img {
     width: auto; /* keep aspect ratio */
-    height: 56px;      /* increase to the maximum that fits typical headers */
-    max-height: 56px;  /* ensure it doesn't grow header */
-    object-fit: cover;
-    border-radius: 8px;
-    box-shadow: 0 6px 18px rgba(0,0,0,0.14);
+    height: 52px;
+    max-height: 52px;
+    object-fit: contain;
     display: inline-block;
     vertical-align: middle;
 }

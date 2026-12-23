@@ -35,4 +35,4 @@ body[data-theme="dark"] .modal-content h2{color:#e01e26}
 body[data-theme="dark"] .modal-content p{color:#d4d4d4}
 body[data-theme="dark"] .demo-img,body[data-theme="dark"] .hero{background:#000!important}
 body[data-theme="dark"] .caja{border-color:#f2f1ed}
-body[data-theme="dark"] img[src="logo.svg"]{filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 2px #fff)}
+img[src="logo.png"]{filter:drop-shadow(0 2px 6px rgba(0,0,0,.45))}
