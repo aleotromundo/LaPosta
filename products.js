@@ -41,6 +41,8 @@ function normalizeProductRow(row) {
         price: row.price || 0,
         description: row.description || '',
         category: row.category || 'otros',
+        condition: row.condition || 'nuevo',
+        offerPrice: (row.offer_price ?? row.offerPrice) ?? null,
         vendorId: row.vendor_id || row.vendorId || null,
         vendorName: row.vendor_name || row.vendorName || 'Vendedor',
         imageBase64: row.image_base64 || row.imageBase64 || null,
@@ -157,6 +159,9 @@ function renderProductCard(container, product) {
     const imgSrc = product.imageUrl || product.imageBase64 || '';
     const hasImage = !!imgSrc;
     const isNew = product.createdAt && (Date.now() - new Date(product.createdAt).getTime()) < 48 * 3600 * 1000;
+    const hasOffer = product.offerPrice !== null && product.offerPrice !== undefined && !isNaN(Number(product.offerPrice)) && Number(product.offerPrice) > 0 && Number(product.offerPrice) < Number(product.price);
+    const displayPrice = hasOffer ? Number(product.offerPrice) : Number(product.price || 0);
+    const conditionLabel = product.condition === 'usado' ? 'Usado' : product.condition === 'reacondicionado' ? 'Reacondicionado' : '';
     // ✅ Escapar correctamente el JSON para evitar errores
     const escapedProductJson = JSON.stringify(product)
         .replace(/"/g, '&quot;')
@@ -186,13 +191,14 @@ function renderProductCard(container, product) {
              ${hasImage ? `style="background-image: url('${imgSrc}')" onclick="showImageLightbox('${imgSrc}', { name: '${product.name.replace(/'/g, "\\'")}', price: ${product.price || 0}, vendorId: '${product.vendorId || ''}', id: '${product.id}', category: '${product.category}' })"` : ''}>
             ${!hasImage ? '<i class="fas fa-shopping-bag"></i>' : ''}
             ${isNew ? '<span class="product-badge-new">Nuevo</span>' : ''}
+            ${conditionLabel ? `<span class="product-badge-condition">${conditionLabel}</span>` : ''}
             <button class="btn-add-to-cart-overlay" onclick="event.stopPropagation(); addToCartWithAnimation(this, ${escapedProductJson})">
                 <i class="fas fa-cart-plus"></i>
             </button>
         </div>
         <div class="product-info">
             <h3 class="product-title">${product.name}</h3>
-            <div class="product-price">$${(product.price || 0).toFixed(2)}</div>
+            <div class="product-price">${hasOffer ? `<span class="price-old">$${Number(product.price || 0).toFixed(2)}</span> ` : ''}$${displayPrice.toFixed(2)}</div>
             ${descHtml}
             <div class="product-category">${product.category !== 'otros' ? `<span class="category-tag">${product.category}</span>` : ''}</div>
             <div class="product-actions">
@@ -244,7 +250,7 @@ function renderMyProductCard(container, product) {
         </div>
         <div class="product-info">
             <h3 class="product-title">${product.name}</h3>
-            <div class="product-price">$${(product.price || 0).toFixed(2)}</div>
+            <div class="product-price">${hasOffer ? `<span class="price-old">$${Number(product.price || 0).toFixed(2)}</span> ` : ''}$${displayPrice.toFixed(2)}</div>
             ${descHtml}
             <div class="product-category">${product.category !== 'otros' ? `<span class="category-tag">${product.category}</span>` : ''}</div>
             <div class="product-actions">
@@ -278,6 +284,10 @@ window.showProductModal = function(productId = null) {
 function resetProductForm() {
     document.getElementById('productName').value = '';
     document.getElementById('productPrice').value = '';
+    const offerEl = document.getElementById('productOfferPrice');
+    if (offerEl) offerEl.value = '';
+    const condEl = document.getElementById('productCondition');
+    if (condEl) condEl.value = 'nuevo';
     document.getElementById('productDescription').value = '';
     document.getElementById('productCategory').value = 'otros';
     document.getElementById('productImageUploadArea').innerHTML = '<i class="fas fa-cloud-upload-alt"></i><p>Haz clic o arrastra una imagen aquí</p>';
@@ -298,6 +308,10 @@ async function loadProductForEdit(productId) {
         const product = normalizeProductRow(row);
         document.getElementById('productName').value = product.name;
         document.getElementById('productPrice').value = product.price;
+        const offerEl = document.getElementById('productOfferPrice');
+        if (offerEl) offerEl.value = (product.offerPrice !== null && product.offerPrice !== undefined && product.offerPrice !== '') ? product.offerPrice : '';
+        const condEl = document.getElementById('productCondition');
+        if (condEl) condEl.value = product.condition || 'nuevo';
         document.getElementById('productDescription').value = product.description;
         document.getElementById('productCategory').value = product.category || 'otros';
         // --- MODIFICADO: Almacenar datos originales y manejar vista previa ---
@@ -325,11 +339,15 @@ window.saveProduct = async function() {
     if (saveBtn.disabled) return;
     saveBtn.disabled = true;
     saveBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Guardando...';
+    const offerRaw = document.getElementById('productOfferPrice')?.value;
+    const offerVal = (offerRaw !== '' && offerRaw !== null && offerRaw !== undefined) ? parseFloat(offerRaw) : null;
     const productData = { 
         name: document.getElementById('productName').value.trim(),
         price: parseFloat(document.getElementById('productPrice').value),
         description: document.getElementById('productDescription').value.trim(),
         category: document.getElementById('productCategory').value,
+        condition: document.getElementById('productCondition')?.value || 'nuevo',
+        offerPrice: (offerVal !== null && !isNaN(offerVal) && offerVal > 0 && offerVal < parseFloat(document.getElementById('productPrice').value)) ? offerVal : null,
         vendorId: currentUser.id,
         vendorName: document.getElementById('userBusiness').textContent
     };
@@ -388,6 +406,8 @@ window.saveProduct = async function() {
             price: productData.price,
             description: productData.description,
             category: productData.category,
+            condition: productData.condition || 'nuevo',
+            offer_price: productData.offerPrice ?? null,
             vendor_id: productData.vendorId,
             vendor_name: productData.vendorName,
             image_url: imageUrl, // Usar el valor determinado arriba
@@ -497,12 +517,19 @@ async function showCurrentProductInLightbox(isMyProduct = false) {
         return;
     }
     // Mostrar nombre y precio
+    const lbOffer = (product.offerPrice !== null && product.offerPrice !== undefined && !isNaN(Number(product.offerPrice)) && Number(product.offerPrice) > 0 && Number(product.offerPrice) < Number(product.price))
+        || (product.offer_price !== null && product.offer_price !== undefined && !isNaN(Number(product.offer_price)) && Number(product.offer_price) > 0 && Number(product.offer_price) < Number(product.price));
+    const lbOfferVal = (product.offerPrice ?? product.offer_price);
+    const lbDisplay = lbOffer ? Number(lbOfferVal) : Number(product.price || 0);
+    const lbPriceHtml = lbOffer ? `<span class="price-old">$${Number(product.price || 0).toFixed(2)}</span> $${lbDisplay.toFixed(2)}` : `$${lbDisplay.toFixed(2)}`;
+    const lbCond = (product.condition === 'usado') ? 'Usado' : (product.condition === 'reacondicionado') ? 'Reacondicionado' : '';
     productNameEl.textContent = product.name || 'Producto sin nombre';
-    productPriceEl.textContent = `$${(product.price || 0).toFixed(2)}`;
+    productPriceEl.textContent = lbOffer ? `$${lbDisplay.toFixed(2)}` : `$${(product.price || 0).toFixed(2)}`;
     // === LIMPIAR CONTENIDO ANTERIOR ===
     overlayInfo.innerHTML = `
         <h2 id="lightboxProductName" class="lightbox-product-name">${product.name || 'Producto sin nombre'}</h2>
-        <div class="lightbox-product-price" id="lightboxProductPrice">$${(product.price || 0).toFixed(2)}</div>
+        ${lbCond ? `<div class="lightbox-product-condition">${lbCond}</div>` : ''}
+        <div class="lightbox-product-price" id="lightboxProductPrice">${lbPriceHtml}</div>
     `;
     // === CREAR BOTÓN "Leer descripción" SIEMPRE ===
     const leerBtn = document.createElement('button');
