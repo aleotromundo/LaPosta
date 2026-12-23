@@ -181,6 +181,9 @@ window.updateCartUI = function() {
                                 <i class="fas fa-trash"></i>
                             </button>
                         </div>
+                        <button type="button" class="cart-item-whatsapp" onclick="contactProductViaWhatsApp('${item.id}')">
+                            <i class="fab fa-whatsapp"></i> Preguntar por este producto
+                        </button>
                     </div>
                 </div>
             `;
@@ -243,6 +246,63 @@ window.contactVendorViaWhatsApp = async function(vendorId, items) {
         showToast('Hubo un error al intentar contactar al vendedor.', 'error');
     }
 }
+
+/**
+ * Abre WhatsApp con una consulta centrada en un solo producto del carrito.
+ */
+window.contactProductViaWhatsApp = async function(productId) {
+    const item = shoppingCart.find(product => String(product.id) === String(productId));
+    if (!item) {
+        showToast('No encontramos ese producto en el carrito. Actualizá la lista e intentá de nuevo.', 'error');
+        return;
+    }
+    const quantity = Math.max(1, Number(item.quantity) || 1);
+    const price = Number(item.price) || 0;
+    const subtotal = price * quantity;
+    if (!item.vendorId || item.vendorId === 'demo') {
+        showToast(`Producto de ejemplo: ${item.name} · ${quantity} unidad${quantity === 1 ? '' : 'es'} · $${subtotal.toFixed(2)}. Cuando tenga un vendedor real, este botón abrirá su WhatsApp.`, 'info');
+        return;
+    }
+
+    // Abrimos la ventana durante el gesto del usuario para que el navegador
+    // no bloquee WhatsApp mientras esperamos la consulta a Supabase.
+    const waWindow = window.open('about:blank', '_blank');
+    if (!waWindow) {
+        showToast('El navegador bloqueó la ventana. Permití las ventanas emergentes para abrir WhatsApp.', 'error');
+        return;
+    }
+    try {
+        const { data: vendor, error } = await getSupabase()
+            .from('merchants')
+            .select('phone,business')
+            .eq('id', item.vendorId)
+            .single();
+        if (error || !vendor || !vendor.phone) {
+            waWindow.close();
+            showToast('Este vendedor no tiene un número de WhatsApp registrado.', 'error');
+            return;
+        }
+        const phone = String(vendor.phone).replace(/\D/g, '');
+        if (!phone) {
+            waWindow.close();
+            showToast('El teléfono del vendedor no es válido para WhatsApp.', 'error');
+            return;
+        }
+        const message = [
+            `Hola${vendor.business ? ` ${vendor.business}` : ''}, vi "${item.name}" en La Posta.`,
+            `Precio: $${price.toFixed(2)} por unidad.`,
+            `Me interesan ${quantity} unidad${quantity === 1 ? '' : 'es'} (subtotal: $${subtotal.toFixed(2)}).`,
+            '¿Sigue disponible?'
+        ].join('\n');
+        waWindow.opener = null;
+        waWindow.location.href = `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
+        showToast(`Abriendo WhatsApp para consultar por ${item.name}...`, 'success');
+    } catch (error) {
+        console.error('Error al contactar al vendedor por este producto:', error);
+        waWindow.close();
+        showToast('No pudimos obtener el WhatsApp de este vendedor. Probá de nuevo en un momento.', 'error');
+    }
+};
 
 /**
  * Crea una animación de confirmación al agregar al carrito (efecto de vuelo).
