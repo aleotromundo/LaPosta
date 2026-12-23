@@ -56,3 +56,10 @@ img[src="logo.png"]{filter:drop-shadow(0 2px 6px rgba(0,0,0,.45))}
 .sell-switch a{color:var(--primary-light);font-weight:600;text-decoration:none}
 .sell-switch a:hover{text-decoration:underline}
 @media (max-width:767px){.nav-container{align-items:stretch}.nav-container .nav-link{width:100%}#authContainer{width:100%}#authContainer .nav-link{width:100%}}
+
+/* Marca header estilo Mercado Libre: La Posta | Trato Directo + cajita de regalo */
+.brand-sep{color:#fff;opacity:.85;font-weight:400;margin:0 .08em}
+.brand-tagline{color:#fff}
+.brand-gift{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;flex:0 0 auto;border-radius:8px;background:linear-gradient(145deg,#ffd400,#ff9d00);color:#0a0a2e;font-size:1.05rem;box-shadow:0 3px 10px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.6)}
+@media (max-width:767px){.brand-gift{width:30px;height:30px;font-size:.95rem}}
+@media (max-width:420px){.brand-gift{width:27px;height:27px;font-size:.85rem}.brand-name{font-size:1.15rem}}
