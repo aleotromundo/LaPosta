@@ -182,8 +182,9 @@ window.updateCartUI = function() {
                             </button>
                         </div>
                     </div>
-                    <button type="button" class="cart-item-whatsapp" onclick="contactProductViaWhatsApp('${item.id}')">
-                        <i class="fab fa-whatsapp"></i> Preguntar por este producto
+                    <button type="button" class="cart-item-whatsapp" aria-label="Preguntar por este producto" title="Preguntar por este producto" onclick="contactProductViaWhatsApp('${item.id}')">
+                        <i class="fab fa-whatsapp" aria-hidden="true"></i>
+                        <span class="cart-item-whatsapp-label">Preguntar por este producto</span>
                     </button>
                 </div>
             `;
