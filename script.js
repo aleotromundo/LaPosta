@@ -1256,7 +1256,12 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!hero || window.location.hash) return;
 
     requestAnimationFrame(() => {
-        hero.scrollIntoView({ behavior: 'auto', block: 'center' });
+        const header = document.querySelector('.header');
+        const headerHeight = header ? header.getBoundingClientRect().height : 0;
+        const heroCenter = window.scrollY + hero.getBoundingClientRect().top + hero.offsetHeight / 2;
+        const targetScroll = heroCenter - (window.innerHeight + headerHeight) / 2;
+
+        window.scrollTo({ top: Math.max(0, targetScroll), behavior: 'auto' });
     });
 });
 
