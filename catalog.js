@@ -373,7 +373,7 @@ async function generateProductJPG(product) {
     ctx.fillStyle = '#FFFFFF';
     ctx.fillRect(0, 0, canvasWidth, canvasHeight);
     const themeCyan = getComputedStyle(document.documentElement).getPropertyValue('--cyan').trim();
-    ctx.fillStyle = themeCyan || '#06b6d4';
+    ctx.fillStyle = themeCyan || '#e01e26';
     ctx.fillRect(0, 0, canvasWidth, 100);
     ctx.font = 'bold 36px "Segoe UI", sans-serif';
     ctx.fillStyle = 'white';

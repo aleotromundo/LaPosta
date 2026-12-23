@@ -956,7 +956,7 @@ function setupImageUpload(areaId, inputId, fileVariableSetter) {
                         style.id = 'upload-spinner-styles';
                         style.innerHTML = `
                         .uploading-placeholder{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px;color:#444}
-                        .small-spinner{width:28px;height:28px;border:4px solid rgba(0,0,0,0.1);border-top-color:var(--cyan,#06b6d4);border-radius:50%;animation:spin 0.9s linear infinite;margin-bottom:6px}
+                        .small-spinner{width:28px;height:28px;border:4px solid rgba(0,0,0,0.1);border-top-color:var(--cyan,#e01e26);border-radius:50%;animation:spin 0.9s linear infinite;margin-bottom:6px}
                         @keyframes spin{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}
                         `;
                         document.head.appendChild(style);
@@ -1331,18 +1331,9 @@ async function initializeApp() {
             document.getElementById('navOverlay').classList.remove('active');
         });
     });
-    const themeToggle = document.getElementById('themeToggle');
-    if (themeToggle) {
-        const applyTheme = (theme) => { 
-            document.body.dataset.theme = theme; 
-            localStorage.setItem('theme', theme); 
-        };
-        themeToggle.addEventListener('click', () => {
-            const newTheme = document.body.dataset.theme === 'dark' ? 'light' : 'dark';
-            applyTheme(newTheme);
-        });
-        applyTheme(localStorage.getItem('theme') || 'light');
-    }
+    // Tema fijo oscuro (sin boton de cambio claro/oscuro)
+    document.body.dataset.theme = 'dark';
+    localStorage.setItem('theme', 'dark');
 
     // ✅ Inicializar avatares, uploads y logo del puesto
     populateAvatars();

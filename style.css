@@ -197,34 +197,34 @@
 .vendor-contact-row { justify-content: flex-start; }
 .vendor-contact-row #vendorSocialsContainer { margin-left: 0.5rem; }
 
-/* === TEMA OSCURO === */
+/* === TEMA OSCURO (rojo y negro, unico tema) === */
 body[data-theme="dark"] {
-    /* Colores principales - Más saturados y vibrantes */
-    --primary: #818cf8;
-    --primary-dark: #6366f1;
-    --primary-light: #a5b4fc;
-    --cyan: #22d3ee;
-    --cyan-dark: #06b6d4;
-    --magenta: #f472b6;
-    /* Colores de fondo - Sistema de capas invertido */
-    --bg-base: #0d1117;        /* Negro azulado profundo */
-    --bg-primary: #161b22;     /* Elevación nivel 1 */
-    --bg-secondary: #1c2128;   /* Elevación nivel 2 */
-    --bg-tertiary: #21262d;    /* Elevación nivel 3 */
-    --bg-elevated: #252b33;    /* Elementos elevados */
-    --bg-gradient-start: #0d1117;
-    --bg-gradient-end: #161b22;
+    /* Colores principales - Rojo sobre negro, sin rosado */
+    --primary: #e01e26;
+    --primary-dark: #b3161b;
+    --primary-light: #ff4747;
+    --cyan: #e01e26;
+    --cyan-dark: #b3161b;
+    --magenta: #e01e26;
+    /* Colores de fondo - Negro */
+    --bg-base: #0a0a0a;
+    --bg-primary: #141414;
+    --bg-secondary: #1c1c1c;
+    --bg-tertiary: #232323;
+    --bg-elevated: #2a2a2a;
+    --bg-gradient-start: #0a0a0a;
+    --bg-gradient-end: #141414;
     /* Colores de texto - Optimizados para fondo oscuro */
-    --text-primary: #f0f6fc;   /* Casi blanco - ratio 14.8:1 */
-    --text-secondary: #c9d1d9; /* Gris muy claro - ratio 10.4:1 */
-    --text-tertiary: #8b949e;  /* Gris claro - ratio 5.6:1 */
-    --text-muted: #6e7681;     /* Gris medio - ratio 4.2:1 */
-    --text-placeholder: #484f58;
+    --text-primary: #f5f5f5;
+    --text-secondary: #d4d4d4;
+    --text-tertiary: #9a9a9a;
+    --text-muted: #7a7a7a;
+    --text-placeholder: #555555;
     /* Bordes y separadores */
-    --border-color: #30363d;
-    --border-muted: #21262d;
-    --border-hover: #484f58;
-    --border-focus: #818cf8;
+    --border-color: #2e2e2e;
+    --border-muted: #1e1e1e;
+    --border-hover: #4a4a4a;
+    --border-focus: #e01e26;
     /* Estados y feedback - Ajustados para oscuro */
     --error: #f87171;
     --error-bg: #2d1517;
@@ -232,8 +232,8 @@ body[data-theme="dark"] {
     --success-bg: #0d211a;
     --warning: #fbbf24;
     --warning-bg: #2b2416;
-    --info: #38bdf8;
-    --info-bg: #0c1e2b;
+    --info: #e01e26;
+    --info-bg: #2d0a0a;
     /* Sombras - Más profundas en oscuro */
     --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
     --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4), 0 1px 2px rgba(0, 0, 0, 0.3);
@@ -241,12 +241,12 @@ body[data-theme="dark"] {
     --shadow-lg: 0 12px 24px rgba(0, 0, 0, 0.6), 0 4px 8px rgba(0, 0, 0, 0.4);
     --shadow-xl: 0 24px 48px rgba(0, 0, 0, 0.7), 0 8px 16px rgba(0, 0, 0, 0.5);
     /* Overlays */
-    --overlay-light: rgba(22, 27, 34, 0.95);
+    --overlay-light: rgba(10, 10, 10, 0.95);
     --overlay-dark: rgba(0, 0, 0, 0.8);
     /* Compatibilidad */
-    --black: #f0f6fc;
-    --light: #161b22;
-    --gray: #30363d;
+    --black: #f5f5f5;
+    --light: #141414;
+    --gray: #2e2e2e;
 }
 /* --- Animación Fade para Lightbox --- */
 .lightbox-img-fade {
@@ -262,7 +262,7 @@ body[data-theme="dark"] {
     transition: background-color 0.4s, color 0.4s, box-shadow 0.4s;
 }
 body[data-theme="dark"] #initial-loading-overlay {
-    background: rgba(15, 23, 42, 0.95);
+    background: rgba(10, 10, 10, 0.95);
 }
 body[data-theme="dark"] #initial-loading-message {
     color: var(--text-primary) !important;
