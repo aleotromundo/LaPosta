@@ -441,6 +441,15 @@ body[data-theme="dark"]::before {
 .nav-link:hover {
     background: rgba(255, 255, 255, 0.15);
 }
+.nav-link i {
+    display: inline-grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border: 1px solid rgba(255, 255, 255, 0.38);
+    border-radius: 4px;
+    box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.2);
+}
 nav a.active {
     background: var(--primary);
     color: white !important;
@@ -3088,13 +3097,40 @@ body[data-theme="dark"] .btn-favorite.active {
     font-weight: bold;
     box-shadow: var(--shadow-sm);
 }
+.header-utility {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 0.75rem;
+}
+.header-utility .favorites-icon,
+.header-utility .cart-icon {
+    display: inline-flex;
+    width: 42px;
+    height: 42px;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+    border: 1px solid rgba(255, 255, 255, 0.38);
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.06);
+    box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.2);
+}
 @media (min-width: 768px) {
     .nav-container {
         flex: 1;
+        justify-content: center;
+    }
+}
+@media (max-width: 767px) {
+    .header-utility {
+        gap: 0.4rem;
     }
 
-    .nav-container .favorites-icon {
-        margin-left: auto;
+    .header-utility .favorites-icon,
+    .header-utility .cart-icon {
+        width: 36px;
+        height: 36px;
     }
 }
 /* === MODAL DE BIENVENIDA === */

@@ -146,17 +146,19 @@
                 <span>Mi Puesto</span>
             </a>
     <div id="authContainer"></div>
+        </nav>
+        <div class="header-utility" role="group" aria-label="Accesos rápidos">
     <!-- === NUEVO: ÍCONO DE FAVORITOS === -->
-    <a href="#" class="favorites-icon" id="favoritesIcon" onclick="event.preventDefault(); showSection('favorites');">
+    <a href="#" class="favorites-icon" id="favoritesIcon" aria-label="Mis favoritos" onclick="event.preventDefault(); showSection('favorites');">
         <i class="far fa-heart"></i>
         <span class="favorites-badge" id="favoritesCount">0</span>
     </a>
     <!-- === ÍCONO DEL CARRITO === -->
-    <a href="#" class="cart-icon" id="cartIcon" onclick="event.preventDefault(); toggleCart();">
+    <a href="#" class="cart-icon" id="cartIcon" aria-label="Carrito" onclick="event.preventDefault(); toggleCart();">
         <i class="fas fa-shopping-cart"></i>
         <span class="cart-badge" id="cartItemCount">0</span>
     </a>
-</nav>
+        </div>
         <button class="hamburger-menu" id="hamburgerMenu">
             <i class="fas fa-bars"></i>
         </button>
