@@ -308,7 +308,7 @@ body[data-theme="dark"]::before {
    ======================================== */
 .header {
     background: linear-gradient(135deg, var(--primary) 0%, var(--cyan) 100%);
-    padding: 1rem 1.5rem;
+    padding: 0.65rem 1.5rem;
     box-shadow: var(--shadow-md);
     position: sticky;
     top: 0;
@@ -3785,7 +3785,7 @@ body.welcome-modal-open .chatbot-toggle {
 
 @media (min-width: 768px) and (max-width: 1023px) {
     .header {
-        padding: 1rem 1.5rem;
+        padding: 0.65rem 1.5rem;
     }
 
     .nav-container {

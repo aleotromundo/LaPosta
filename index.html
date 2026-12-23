@@ -839,19 +839,7 @@
     <p>👋 Hola! Soy Ale <br>
        No dudes en preguntarme lo que sea acerca de la La Posta. ¿Quieres comprar? ¿vender?</p>
     <!-- Burbuja ilustrativa del chatbot -->
-    <div id="welcomeChatbotPreview" style="
-      width: 60px;
-      height: 60px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, var(--primary), var(--cyan));
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: white;
-      font-size: 24px;
-      margin: 20px auto;
-      box-shadow: var(--shadow-lg);
-    ">
+    <div id="welcomeChatbotPreview" class="welcome-chatbot-preview">
       <i class="fab fa-whatsapp"></i>
     </div>
     <p><strong>💡 Puedes consultarme en cualquier momento desde la burbuja en la esquina inferior izquierda</strong></p>
@@ -897,6 +885,7 @@ function showWelcomeModal() {
     const modal = document.getElementById('welcomeModal');
     if (modal) {
         modal.style.display = 'flex';
+        modal.style.opacity = '1';
         document.body.classList.add('welcome-modal-open');
     }
 }
