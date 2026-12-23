@@ -44,7 +44,7 @@ function normalizeProductRow(row) {
         condition: row.condition || 'nuevo',
         offerPrice: (row.offer_price ?? row.offerPrice) ?? null,
         vendorId: row.vendor_id || row.vendorId || null,
-        vendorName: row.vendor_name || row.vendorName || 'Vendedor',
+        vendorName: row.vendor_name || row.vendorName || (isValidId(row.vendor_id || row.vendorId) ? 'Vendedor' : null),
         imageBase64: row.image_base64 || row.imageBase64 || null,
         imageUrl: row.image_url || row.imageUrl || null,
         imageStoragePath: row.image_storage_path || row.imageStoragePath || null,
@@ -99,13 +99,13 @@ async function loadProducts(containerId = 'productsGrid', filter = {}) {
             </div>`;
             return;
         }
-        // ✅ Normalizar y renderizar productos
+        // ✅ Normalizar y renderizar productos (con paginación "Cargar más")
+        const allProducts = [];
         data.forEach(row => {
             const product = normalizeProductRow(row);
-            if (product) {
-                renderProductCard(productsGrid, product);
-            }
+            if (product) allProducts.push(product);
         });
+        setupProductPagination(productsGrid, allProducts);
     } catch (error) {
         console.error("Error loading products:", error);
         hideRunnerOverlay();
@@ -153,6 +153,36 @@ async function loadMyProducts() {
         productsGrid.innerHTML = `<div>Error al cargar tus productos. ${error.message || ''}</div>`;
     }
 }
+// Tamaño de página para el listado de productos ("Cargar más")
+const PRODUCTS_PAGE_SIZE = 12;
+// Renderiza la primera página de productos y agrega el botón "Cargar más"
+function setupProductPagination(container, allProducts) {
+    let visibleCount = Math.min(PRODUCTS_PAGE_SIZE, allProducts.length);
+    let loadMoreDiv = null;
+    const renderPage = () => {
+        container.innerHTML = '';
+        allProducts.slice(0, visibleCount).forEach(p => renderProductCard(container, p));
+        if (loadMoreDiv) {
+            loadMoreDiv.remove();
+            loadMoreDiv = null;
+        }
+        if (visibleCount < allProducts.length) {
+            const div = document.createElement('div');
+            div.className = 'load-more';
+            const btn = document.createElement('button');
+            btn.className = 'btn btn-primary';
+            btn.textContent = 'Cargar más';
+            btn.addEventListener('click', () => {
+                visibleCount = Math.min(visibleCount + PRODUCTS_PAGE_SIZE, allProducts.length);
+                renderPage();
+            });
+            div.appendChild(btn);
+            container.insertAdjacentHTML('afterend', div.outerHTML);
+            loadMoreDiv = div;
+        }
+    };
+    renderPage();
+}
 function renderProductCard(container, product) {
     const card = document.createElement('div');
     card.className = 'product-card';
@@ -162,19 +192,20 @@ function renderProductCard(container, product) {
     const hasOffer = product.offerPrice !== null && product.offerPrice !== undefined && !isNaN(Number(product.offerPrice)) && Number(product.offerPrice) > 0 && Number(product.offerPrice) < Number(product.price);
     const displayPrice = hasOffer ? Number(product.offerPrice) : Number(product.price || 0);
     const conditionLabel = product.condition === 'usado' ? 'Usado' : product.condition === 'reacondicionado' ? 'Reacondicionado' : '';
+    const isExample = !isValidId(product.vendorId);
     // ✅ Escapar correctamente el JSON para evitar errores
     const escapedProductJson = JSON.stringify(product)
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#39;');
     // ✅ Manejo seguro del nombre del vendedor
-    const safeVendorName = (product.vendorName || 'Vendedor')
+    const safeVendorName = (product.vendorName || (isValidId(product.vendorId) ? 'Vendedor' : 'Ejemplo'))
         .replace(/'/g, "\\'")
         .replace(/"/g, '\\"');
     let vendorLinkHtml = '';
     if (isValidId(product.vendorId)) {
         vendorLinkHtml = `<a href="#" onclick="event.preventDefault(); showVendorPage('${product.vendorId}', '${safeVendorName}')">${product.vendorName}</a>`;
     } else {
-        vendorLinkHtml = `<span>${product.vendorName}</span>`;
+        vendorLinkHtml = `<span>${product.vendorName || 'Ejemplo'}</span>`;
     }
     // === NO TRUNCAR DESCRIPCIÓN EN LA TARJETA. SOLO BOTÓN. ===
     const fullDesc = product.description || 'Sin descripción';
@@ -192,6 +223,7 @@ function renderProductCard(container, product) {
             ${!hasImage ? '<i class="fas fa-shopping-bag"></i>' : ''}
             ${isNew ? '<span class="product-badge-new">Nuevo</span>' : ''}
             ${conditionLabel ? `<span class="product-badge-condition">${conditionLabel}</span>` : ''}
+            ${isExample ? '<span class="product-badge-example">Ejemplo</span>' : ''}
             <button class="btn-add-to-cart-overlay" onclick="event.stopPropagation(); addToCartWithAnimation(this, ${escapedProductJson})">
                 <i class="fas fa-cart-plus"></i>
             </button>
@@ -845,8 +877,8 @@ window.showVendorPage = async function(vendorId, vendorName) {
                 vendorLogo.style.display = 'none';
                 vendorLogoPlaceholder.style.display = 'inline-block';
             }
-            // ✅ Mostrar descripción
-            vendorDescription.textContent = merchant.description || 'Este vendedor aún no ha agregado una descripción.';
+            // ✅ Mostrar descripción (con el departamento si existe)
+            vendorDescription.textContent = (merchant.department ? `Departamento: ${merchant.department} — ` : '') + (merchant.description || 'Este vendedor aún no ha agregado una descripción.');
             // ✅ WhatsApp
             if (merchant.phone) {
                 const phone = merchant.phone.replace(/[^0-9]/g, '');
@@ -876,6 +908,164 @@ window.showVendorPage = async function(vendorId, vendorName) {
     loadProducts('vendorProductsGrid', { vendorId: vendorId });
     // ✅ Actualizar favoritos después de que los productos se rendericen
     setTimeout(updateFavoriteUI, 100);
+    // ✅ Cargar reseñas del vendedor
+    loadVendorReviews(vendorId);
+}
+// === RESEÑAS DEL VENDEDOR ===
+// Carga las reseñas (de los productos del vendedor) y las muestra en #vendorReviews
+async function loadVendorReviews(vendorId) {
+    const container = document.getElementById('vendorReviews');
+    if (!container || !isValidId(vendorId)) return;
+    try {
+        if (!(await ensureSupabaseAvailable())) return;
+        const supabaseClient = getSupabase();
+        // Productos del vendedor (para mostrar el nombre del producto en cada reseña)
+        const { data: prodData, error: prodError } = await supabaseClient.from('products').select('id, name').eq('vendor_id', vendorId);
+        if (prodError) throw prodError;
+        const productNames = {};
+        (prodData || []).forEach(p => productNames[p.id] = p.name);
+        const { data: reviews, error } = await supabaseClient.from('reviews').select('*').eq('vendor_id', vendorId).order('created_at', { ascending: false });
+        if (error) throw error;
+        container.innerHTML = '';
+        if (!reviews || reviews.length === 0) {
+            const empty = document.createElement('div');
+            empty.className = 'vendor-reviews-empty';
+            empty.textContent = 'Aún no hay reseñas para este puesto.';
+            container.appendChild(empty);
+            return;
+        }
+        // Resumen con la calificación promedio
+        const avg = reviews.reduce((sum, r) => sum + (Number(r.rating) || 0), 0) / reviews.length;
+        const avgEl = document.createElement('div');
+        avgEl.className = 'vendor-reviews-summary';
+        const avgStrong = document.createElement('strong');
+        avgStrong.textContent = 'Calificación promedio: ';
+        const avgValue = document.createElement('span');
+        avgValue.textContent = `${avg.toFixed(1)} / 5`;
+        avgEl.appendChild(avgStrong);
+        avgEl.appendChild(avgValue);
+        container.appendChild(avgEl);
+        // Lista de reseñas
+        reviews.forEach(r => {
+            const div = document.createElement('div');
+            div.className = 'vendor-review';
+            const header = document.createElement('div');
+            header.className = 'vendor-review-header';
+            const strong = document.createElement('strong');
+            strong.textContent = productNames[r.product_id] || 'Producto';
+            header.appendChild(strong);
+            const ratingSpan = document.createElement('span');
+            ratingSpan.className = 'vendor-review-rating';
+            const rating = Math.max(1, Math.min(5, Number(r.rating) || 0));
+            ratingSpan.textContent = '★'.repeat(rating) + '☆'.repeat(5 - rating);
+            header.appendChild(ratingSpan);
+            const dateSpan = document.createElement('span');
+            dateSpan.className = 'vendor-review-date';
+            dateSpan.textContent = new Date(r.created_at).toLocaleDateString();
+            header.appendChild(dateSpan);
+            div.appendChild(header);
+            const commentDiv = document.createElement('div');
+            commentDiv.className = 'vendor-review-comment';
+            commentDiv.textContent = r.comment || '';
+            div.appendChild(commentDiv);
+            container.appendChild(div);
+        });
+        // Botón "Añadir reseña" si hay sesión iniciada
+        if (currentUser && isValidId(currentUser.id)) {
+            const wrap = document.createElement('div');
+            const addBtn = document.createElement('button');
+            addBtn.className = 'btn btn-primary';
+            addBtn.textContent = 'Añadir reseña';
+            addBtn.addEventListener('click', () => openAddReviewModal(vendorId));
+            wrap.appendChild(addBtn);
+            container.appendChild(wrap);
+        }
+    } catch (err) {
+        console.error('Error loading vendor reviews:', err);
+    }
+}
+// Modal para agregar una reseña (producto, calificación y comentario)
+window.openAddReviewModal = async function(vendorId) {
+    if (!currentUser || !isValidId(currentUser.id)) {
+        showToast('Debes iniciar sesión para agregar una reseña.', 'error');
+        return;
+    }
+    let modal = document.getElementById('addReviewModal');
+    if (!modal) {
+        modal = document.createElement('div');
+        modal.id = 'addReviewModal';
+        modal.className = 'login-modal';
+        modal.innerHTML = `
+            <div class="login-box" style="max-width: 500px;">
+                <button type="button" class="close-modal-btn" onclick="this.parentElement.parentElement.style.display='none'">
+                    <i class="fas fa-times"></i>
+                </button>
+                <div class="login-header">
+                    <h2>Añadir reseña</h2>
+                </div>
+                <div style="padding: 1rem; display:flex; flex-direction:column; gap:0.75rem;">
+                    <label for="reviewProductSelect">Producto</label>
+                    <select id="reviewProductSelect" class="form-control"></select>
+                    <label for="reviewRating">Calificación</label>
+                    <select id="reviewRating" class="form-control">
+                        <option value="5">5 - Excelente</option>
+                        <option value="4">4 - Bueno</option>
+                        <option value="3">3 - Regular</option>
+                        <option value="2">2 - Malo</option>
+                        <option value="1">1 - Muy malo</option>
+                    </select>
+                    <label for="reviewComment">Comentario</label>
+                    <textarea id="reviewComment" class="form-control" rows="3"></textarea>
+                    <button type="button" id="saveReviewBtn" class="btn btn-primary">Guardar reseña</button>
+                </div>
+            </div>
+        `;
+        document.body.appendChild(modal);
+    }
+    // Cargar los productos del vendedor en el select
+    try {
+        if (!(await ensureSupabaseAvailable())) return;
+        const supabaseClient = getSupabase();
+        const { data: prods, error } = await supabaseClient.from('products').select('id, name').eq('vendor_id', vendorId);
+        if (error) { console.error(error); return; }
+        const selectEl = document.getElementById('reviewProductSelect');
+        selectEl.innerHTML = '';
+        (prods || []).forEach(p => {
+            const opt = document.createElement('option');
+            opt.value = p.id;
+            opt.textContent = p.name;
+            selectEl.appendChild(opt);
+        });
+        if (!selectEl.options.length) {
+            showToast('Este vendedor no tiene productos para reseñar.', 'error');
+            modal.style.display = 'none';
+            return;
+        }
+    } catch (err) {
+        console.error('Error loading products for review:', err);
+        return;
+    }
+    // Guardar la reseña
+    const saveBtn = document.getElementById('saveReviewBtn');
+    saveBtn.onclick = async function() {
+        const productId = document.getElementById('reviewProductSelect').value;
+        const rating = parseInt(document.getElementById('reviewRating').value, 10);
+        const comment = document.getElementById('reviewComment').value.trim();
+        if (!productId) { showToast('Elegí un producto.', 'error'); return; }
+        if (!comment) { showToast('Escribí un comentario.', 'error'); return; }
+        try {
+            if (!(await ensureSupabaseAvailable())) return;
+            const supabaseClient = getSupabase();
+            const { error } = await supabaseClient.from('reviews').insert([{ product_id: productId, vendor_id: vendorId, user_id: currentUser.id, rating, comment }]);
+            if (error) throw error;
+            showToast('Reseña guardada.', 'success');
+            modal.style.display = 'none';
+            loadVendorReviews(vendorId);
+        } catch (err) {
+            showToast('Error al guardar la reseña: ' + (err.message || ''), 'error');
+        }
+    };
+    modal.style.display = 'flex';
 }
 // === BÚSQUEDA Y FILTRADO ===
 let currentCategory = 'all';

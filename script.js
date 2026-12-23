@@ -486,6 +486,8 @@ async function updateUserProfile(userId) {
         document.getElementById('userEmail').textContent = currentMerchantData.email;
         document.getElementById('userPhone').textContent = currentMerchantData.phone || 'No especificado';
         document.getElementById('userBusiness').textContent = currentMerchantData.business;
+        const userDeptEl = document.getElementById('userDepartment');
+        if (userDeptEl) userDeptEl.textContent = currentMerchantData.department || 'Sin asignar';
         const createdAt = currentMerchantData.created_at;
         document.getElementById('userSince').textContent = createdAt ? new Date(createdAt).toLocaleDateString() : 'N/A';
         
@@ -997,12 +999,16 @@ window.toggleProfileEditMode = function(isEditing) {
         document.getElementById('userNameInput').value = document.getElementById('userName').textContent;
         const currentPhone = document.getElementById('userPhone').textContent;
         document.getElementById('userPhoneInput').value = currentPhone === 'No especificado' ? '' : currentPhone;
+        if (document.getElementById('userDepartmentInput') && document.getElementById('userDepartment')) {
+            document.getElementById('userDepartmentInput').value = document.getElementById('userDepartment').textContent === 'Sin asignar' ? '' : document.getElementById('userDepartment').textContent;
+        }
     }
 };
 window.saveProfileInfo = async function() {
     const newData = {
         name: document.getElementById('userNameInput').value.trim(),
-        phone: document.getElementById('userPhoneInput').value.trim()
+        phone: document.getElementById('userPhoneInput').value.trim(),
+        department: document.getElementById('userDepartmentInput')?.value.trim() || null
     };
     const saveBtn = document.querySelector('#profileFormFooter .btn-primary');
     startButtonLoading(saveBtn, 'Actualizando...');

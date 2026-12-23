@@ -13,10 +13,19 @@ h1,h2,h3{font-family:'Anton',Impact,sans-serif!important;font-weight:400!importa
 .demo-badge{position:absolute;top:8px;left:8px;background:#e01e26;color:#fff;font:600 11px 'Work Sans',sans-serif;padding:3px 8px;border-radius:999px;letter-spacing:.04em;text-transform:uppercase}
 .demo-badge-new{top:36px;background:#f5f5f5;color:#111}
 .product-badge-new{position:absolute;top:8px;left:8px;background:#e01e26;color:#fff;font:600 11px 'Work Sans',sans-serif;padding:3px 8px;border-radius:999px;letter-spacing:.04em;text-transform:uppercase;z-index:2}
+.product-badge-example{position:absolute;top:36px;left:8px;background:rgba(0,0,0,.72);color:#f5f5f5;font:600 11px 'Work Sans',sans-serif;padding:3px 8px;border-radius:999px;letter-spacing:.04em;text-transform:uppercase;z-index:2;border:1px solid #3a3a3a}
 .product-badge-condition{position:absolute;top:8px;right:8px;background:rgba(0,0,0,.72);color:#f5f5f5;font:600 11px 'Work Sans',sans-serif;padding:3px 8px;border-radius:999px;letter-spacing:.04em;text-transform:uppercase;z-index:2;border:1px solid #3a3a3a}
 .price-old{text-decoration:line-through;opacity:.6;font-size:.9em;margin-right:4px}
 .lightbox-product-condition{display:inline-block;background:rgba(255,255,255,.12);color:#f5f5f5;font:600 12px 'Work Sans',sans-serif;padding:3px 10px;border-radius:999px;margin-bottom:6px;text-transform:uppercase;letter-spacing:.04em}
 .price-range{display:flex;gap:6px;padding:8px;align-items:center}
+.load-more{text-align:center;padding:1rem 0;display:flex;justify-content:center}
+.vendor-reviews-summary{margin:1rem 0;padding:0.75rem 1rem;background:#141414;border:1px solid #2e2e2e;border-radius:8px;color:#f5f5f5}
+.vendor-review{margin:0.5rem 0;padding:0.6rem 0.75rem;background:#141414;border:1px solid #2e2e2e;border-radius:8px}
+.vendor-review-header{display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap}
+.vendor-review-rating{color:#ffab1f}
+.vendor-review-date{margin-left:auto;color:#d4d4d4;font-size:0.85rem}
+.vendor-review-comment{margin-top:0.35rem;color:#e9e8e4}
+.vendor-reviews-empty{padding:1rem;text-align:center;color:var(--text-secondary)}
 .price-range input{width:84px;background:#141414;color:#f5f5f5;border:1px solid #2e2e2e;border-radius:6px;padding:6px 8px;font:600 13px 'Work Sans',sans-serif}
 .price-range button{background:#e01e26;color:#fff;border:none;border-radius:6px;padding:6px 10px;font:600 13px 'Work Sans',sans-serif;cursor:pointer}
 .demo-info{padding:.9rem}.demo-info b{display:block;font-size:1.4rem;color:#b3161b}
