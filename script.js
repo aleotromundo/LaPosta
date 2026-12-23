@@ -1258,8 +1258,8 @@ document.addEventListener('DOMContentLoaded', () => {
     requestAnimationFrame(() => {
         const header = document.querySelector('.header');
         const headerHeight = header ? header.getBoundingClientRect().height : 0;
-        const heroCenter = window.scrollY + hero.getBoundingClientRect().top + hero.offsetHeight / 2;
-        const targetScroll = heroCenter - (window.innerHeight + headerHeight) / 2;
+        const heroTop = window.scrollY + hero.getBoundingClientRect().top;
+        const targetScroll = heroTop - headerHeight - 8;
 
         window.scrollTo({ top: Math.max(0, targetScroll), behavior: 'auto' });
     });
