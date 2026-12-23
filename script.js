@@ -1251,6 +1251,15 @@ document.addEventListener('DOMContentLoaded', () => {
     createFireParticles();
 });
 
+document.addEventListener('DOMContentLoaded', () => {
+    const hero = document.querySelector('#home .hero');
+    if (!hero || window.location.hash) return;
+
+    requestAnimationFrame(() => {
+        hero.scrollIntoView({ behavior: 'auto', block: 'center' });
+    });
+});
+
 // --- INICIALIZACIÓN DE LA APLICACIÓN ---
 async function initializeApp() {
     showInitialLoadingSpinner('Cargando La Posta...');
