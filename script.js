@@ -1259,7 +1259,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const header = document.querySelector('.header');
         const headerHeight = header ? header.getBoundingClientRect().height : 0;
         const heroTop = window.scrollY + hero.getBoundingClientRect().top;
-        const scrollOffset = -6;
+        const scrollOffset = -8;
         const targetScroll = heroTop - headerHeight - scrollOffset;
 
         window.scrollTo({ top: Math.max(0, targetScroll), behavior: 'auto' });
