@@ -346,6 +346,16 @@
                     <button class="btn btn-primary" onclick="saveProfileInfo()">Guardar Cambios</button>
                 </div>
             </div>
+            <div class="account-management-card">
+                <h3>Seguridad y cuenta</h3>
+                <p>Cambiá tu contraseña desde tu cuenta o contactá a soporte si no podés ingresar.</p>
+                <button type="button" class="btn btn-secondary" onclick="openChangePassword()">
+                    <i class="fas fa-key"></i> Cambiar contraseña
+                </button>
+                <a class="account-delete-link" href="#" onclick="event.preventDefault(); contactAccountSupport('delete')">
+                    Solicitar baja de cuenta
+                </a>
+            </div>
         </div>
         <div class="form-container" id="storeFormContainer">
             <button id="editStoreBtn" class="edit-btn-container" onclick="toggleStoreEditMode(true)">
@@ -470,8 +480,34 @@
                 <input type="password" id="loginPassword" class="form-control" placeholder="Tu contraseña">
             </div>
             <button class="btn btn-primary" style="width: 100%;" onclick="login()"><i class="fas fa-sign-in-alt"></i> Ingresar</button>
+            <p class="sell-switch"><a href="#" onclick="event.preventDefault(); contactAccountSupport('recover')">¿Olvidaste tu contraseña? Contactá a soporte</a></p>
             <p class="sell-switch">¿Todavía no tenés cuenta? <a href="#" onclick="event.preventDefault(); goCreateAccount();">Creá tu cuenta para vender</a></p>
         </div>
+    </div>
+    <div class="login-modal" id="changePasswordModal" role="dialog" aria-modal="true" aria-labelledby="changePasswordTitle">
+        <form class="login-box" id="changePasswordForm" onsubmit="changePassword(event)">
+            <button type="button" class="close-modal-btn" aria-label="Cerrar" onclick="hideModal('changePasswordModal')">
+                <i class="fas fa-times"></i>
+            </button>
+            <div class="login-header">
+                <h2 id="changePasswordTitle">Cambiar contraseña</h2>
+                <p>Confirmá tu contraseña actual y elegí una nueva.</p>
+            </div>
+            <div id="changePasswordMessage" class="login-message" aria-live="polite"></div>
+            <div class="form-group">
+                <label for="currentPassword">Contraseña actual</label>
+                <input type="password" id="currentPassword" class="form-control" autocomplete="current-password" required>
+            </div>
+            <div class="form-group">
+                <label for="newPassword">Nueva contraseña</label>
+                <input type="password" id="newPassword" class="form-control" autocomplete="new-password" minlength="6" required>
+            </div>
+            <div class="form-group">
+                <label for="confirmNewPassword">Repetí la nueva contraseña</label>
+                <input type="password" id="confirmNewPassword" class="form-control" autocomplete="new-password" minlength="6" required>
+            </div>
+            <button type="submit" id="changePasswordBtn" class="btn btn-primary" style="width: 100%;">Guardar contraseña</button>
+        </form>
     </div>
     <div class="login-modal" id="emailConfirmationModal" role="dialog" aria-modal="true" aria-labelledby="emailConfirmationTitle">
         <div class="login-box email-confirmation-box">

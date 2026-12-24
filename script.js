@@ -946,6 +946,71 @@ window.login = async function() {
 window.logout = async function() { 
     await supabase.auth.signOut(); 
 };
+window.openChangePassword = function() {
+    const form = document.getElementById('changePasswordForm');
+    const message = document.getElementById('changePasswordMessage');
+    form.reset();
+    message.textContent = '';
+    message.className = 'login-message';
+    message.style.display = 'none';
+    document.getElementById('changePasswordModal').style.display = 'flex';
+};
+window.contactAccountSupport = function(action) {
+    const accountEmail = currentUser?.email;
+    const messages = {
+        recover: 'Hola, olvidé la contraseña de mi cuenta de La Posta y necesito ayuda para recuperarla.',
+        delete: 'Hola, solicito dar de baja mi cuenta de La Posta. Quiero que mis productos se retiren de publicación y queden conservados para una posible recuperación.'
+    };
+    const message = messages[action];
+    if (!message) return;
+    const emailLine = accountEmail ? ` El correo de mi cuenta es ${accountEmail}.` : '';
+    window.open(`https://wa.me/59894691690?text=${encodeURIComponent(message + emailLine)}`, '_blank', 'noopener,noreferrer');
+};
+window.changePassword = async function(event) {
+    event.preventDefault();
+    const currentPassword = document.getElementById('currentPassword').value;
+    const newPassword = document.getElementById('newPassword').value;
+    const confirmNewPassword = document.getElementById('confirmNewPassword').value;
+    const message = document.getElementById('changePasswordMessage');
+    const button = document.getElementById('changePasswordBtn');
+
+    if (!currentUser?.email) {
+        return showMessage(message, 'Iniciá sesión para cambiar tu contraseña.', 'error');
+    }
+    if (newPassword.length < 6) {
+        return showMessage(message, 'La nueva contraseña debe tener al menos 6 caracteres.', 'error');
+    }
+    if (newPassword !== confirmNewPassword) {
+        return showMessage(message, 'Las contraseñas nuevas no coinciden.', 'error');
+    }
+
+    startButtonLoading(button, 'Guardando...');
+    try {
+        if (!(await ensureSupabaseAvailable())) return;
+        const supabaseClient = getSupabase();
+        const { data, error: signInError } = await supabaseClient.auth.signInWithPassword({
+            email: currentUser.email,
+            password: currentPassword
+        });
+        if (signInError) throw signInError;
+        if (data.user?.id !== currentUser.id) {
+            throw new Error('No se pudo verificar la cuenta activa.');
+        }
+
+        const { error } = await supabaseClient.auth.updateUser({ password: newPassword });
+        if (error) throw error;
+        showMessage(message, 'Tu contraseña se actualizó correctamente.', 'success');
+        document.getElementById('changePasswordForm').reset();
+    } catch (error) {
+        console.error('Error al cambiar la contraseña:', error);
+        const userMessage = error?.message?.toLowerCase().includes('invalid login credentials')
+            ? 'La contraseña actual no es correcta.'
+            : `No se pudo cambiar la contraseña. ${error?.message || 'Intentá de nuevo.'}`;
+        showMessage(message, userMessage, 'error');
+    } finally {
+        stopButtonLoading(button);
+    }
+};
 
 function setupImageUpload(areaId, inputId, fileVariableSetter) {
     const uploadArea = document.getElementById(areaId);
