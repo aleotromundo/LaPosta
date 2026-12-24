@@ -1076,6 +1076,28 @@ body[data-theme="dark"] .btn-add-to-cart-overlay:hover {
     display: flex;
     flex-direction: column;
 }
+.login-message {
+    display: none;
+    width: 100%;
+    margin: 0 0 1rem;
+    padding: 0.85rem 1rem;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+.login-error {
+    border-color: rgba(248, 113, 113, 0.65);
+    background: rgba(220, 38, 38, 0.16);
+    box-shadow: inset 3px 0 #ef4444;
+    color: #fecaca;
+}
+.login-success {
+    border-color: rgba(74, 222, 128, 0.45);
+    background: rgba(34, 197, 94, 0.12);
+    color: #bbf7d0;
+}
 .email-confirmation-box {
     max-width: 440px;
     gap: 0.6rem;

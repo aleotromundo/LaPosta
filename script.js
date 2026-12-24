@@ -878,12 +878,13 @@ showMessage(msgEl, '¡Registro exitoso! Bienvenido a tu puesto.', 'success');
     } catch (error) {
         console.error('Error en registro:', error);
         let userMsg = 'Error en el registro.';
-        if (error?.message) {
-            if (error.message.includes('already registered')) {
-                userMsg = 'Este correo ya está registrado. Inicia sesión en su lugar.';
-            } else {
-                userMsg += ' ' + error.message;
-            }
+        const errorMessage = error?.message?.toLowerCase() || '';
+        if (errorMessage.includes('email rate limit exceeded')) {
+            userMsg = 'Supabase alcanzó el límite temporal de correos de confirmación y no pudo enviar el mail. Esperá a que se restablezca antes de volver a intentar. Para evitar este límite, configurá un SMTP propio en Supabase.';
+        } else if (errorMessage.includes('already registered')) {
+            userMsg = 'Este correo ya está registrado. Inicia sesión en su lugar.';
+        } else if (error?.message) {
+            userMsg += ' ' + error.message;
         }
         showMessage(msgEl, userMsg, 'error');
     } finally {
@@ -1125,6 +1126,12 @@ function showMessage(element, message, type) {
     element.textContent = message;
     element.className = `login-message login-${type}`;
     element.style.display = 'block';
+
+    if (element.id === 'registerMessage' && type === 'error') {
+        requestAnimationFrame(() => {
+            element.scrollIntoView({ behavior: 'auto', block: 'center' });
+        });
+    }
 }
 function showToast(message, type = 'success') {
     const toast = document.createElement('div');
