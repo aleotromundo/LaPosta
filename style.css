@@ -611,6 +611,10 @@ nav a {
     cursor: pointer;
     text-decoration: none;
 }
+#create-catalog-btn[hidden],
+#backup-btn[hidden] {
+    display: none;
+}
 .btn-primary {
     background: linear-gradient(135deg, var(--primary), var(--primary-dark));
     color: white;
