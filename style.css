@@ -646,17 +646,21 @@ nav a {
    PERFIL Y TARJETAS
    ======================================== */
 .profile-container {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+        "profile store"
+        "profile account";
+    align-items: start;
     gap: 2rem;
 }
 .profile-card {
+    grid-area: profile;
     background: var(--bg-primary);
     border-radius: 1rem;
     box-shadow: var(--shadow-md);
     padding: 2rem;
-    flex: 1;
-    min-width: 300px;
+    min-width: 0;
     border: 1px solid var(--border-muted);
     position: relative;
     transition: all 0.3s ease;
@@ -745,8 +749,8 @@ nav a {
 }
 .account-management-card {
     display: flex;
-    flex: 1;
-    min-width: 280px;
+    grid-area: account;
+    min-width: 0;
     flex-direction: column;
     align-items: flex-start;
     gap: 1rem;
@@ -771,6 +775,21 @@ nav a {
 }
 .account-delete-link:hover {
     color: #fca5a5;
+}
+#storeFormContainer {
+    grid-area: store;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+}
+@media (max-width: 900px) {
+    .profile-container {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas:
+            "profile"
+            "store"
+            "account";
+    }
 }
 /* ESTILOS PARA EDICIÓN DE PERFIL */
 .profile-card.edit-mode .detail-item p,

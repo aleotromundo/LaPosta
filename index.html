@@ -356,39 +356,39 @@
                     Solicitar baja de cuenta
                 </a>
             </div>
-        </div>
-        <div class="form-container" id="storeFormContainer">
-            <button id="editStoreBtn" class="edit-btn-container" onclick="toggleStoreEditMode(true)">
-                <i class="fas fa-pencil-alt"></i>
-            </button>
-            <h3 class="form-title">Información del Puesto</h3>
-            <div class="store-info-layout">
-                <div class="store-logo-section">
-                    <label>Logo del Puesto</label>
-                    <div class="product-image-upload" id="storeLogoUploadArea">
-                        <i class="fas fa-cloud-upload-alt"></i>
-                        <p>Haz clic o arrastra el logo aquí</p>
+            <div class="form-container" id="storeFormContainer">
+                <button id="editStoreBtn" class="edit-btn-container" onclick="toggleStoreEditMode(true)">
+                    <i class="fas fa-pencil-alt"></i>
+                </button>
+                <h3 class="form-title">Información del Puesto</h3>
+                <div class="store-info-layout">
+                    <div class="store-logo-section">
+                        <label>Logo del Puesto</label>
+                        <div class="product-image-upload" id="storeLogoUploadArea">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                            <p>Haz clic o arrastra el logo aquí</p>
+                        </div>
+                        <input type="file" id="storeLogoInput" accept="image/*" style="display: none;">
+                        <div id="storeLogoPreview" style="margin-top: 1rem; text-align: center; display: none;">
+                            <img id="storeLogoPreviewImg" src="" alt="Vista previa del logo" style="max-width: 300px; max-height: 300px; border-radius: var(--border-radius-xl);">
+                        </div>
                     </div>
-                    <input type="file" id="storeLogoInput" accept="image/*" style="display: none;">
-                    <div id="storeLogoPreview" style="margin-top: 1rem; text-align: center; display: none;">
-                        <img id="storeLogoPreviewImg" src="" alt="Vista previa del logo" style="max-width: 300px; max-height: 300px; border-radius: var(--border-radius-xl);">
+                    <div class="store-details-section">
+                        <div class="form-group">
+                            <label for="storeName">Nombre del puesto</label>
+                            <input type="text" id="storeName" class="form-control" readonly>
+                        </div>
+                        <div class="form-group">
+                            <label for="storeDescription">Descripción</label>
+                            <textarea id="storeDescription" class="form-control" rows="3" readonly></textarea>
+                        </div>
                     </div>
                 </div>
-                <div class="store-details-section">
-                    <div class="form-group">
-                        <label for="storeName">Nombre del puesto</label>
-                        <input type="text" id="storeName" class="form-control" readonly>
-                    </div>
-                    <div class="form-group">
-                        <label for="storeDescription">Descripción</label>
-                        <textarea id="storeDescription" class="form-control" rows="3" readonly></textarea>
-                    </div>
+                <div id="storeFormFooter" class="form-footer" style="display: none;">
+                    <button class="btn btn-secondary" onclick="toggleStoreEditMode(false)">Cancelar</button>
+                    <button class="btn btn-secondary" onclick="openSocialsModal()"><i class="fas fa-share-alt"></i> Agregar redes sociales</button>
+                    <button class="btn btn-primary" onclick="saveStoreInfo()">Guardar Cambios</button>
                 </div>
-            </div>
-            <div id="storeFormFooter" class="form-footer" style="display: none;">
-                <button class="btn btn-secondary" onclick="toggleStoreEditMode(false)">Cancelar</button>
-                <button class="btn btn-secondary" onclick="openSocialsModal()"><i class="fas fa-share-alt"></i> Agregar redes sociales</button>
-                <button class="btn btn-primary" onclick="saveStoreInfo()">Guardar Cambios</button>
             </div>
         </div>
     </section>
