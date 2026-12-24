@@ -191,7 +191,7 @@ function setupProductPagination(container, allProducts) {
                 renderPage();
             });
             div.appendChild(btn);
-            container.insertAdjacentHTML('afterend', div.outerHTML);
+            container.insertAdjacentElement('afterend', div);
             loadMoreDiv = div;
         }
     };
