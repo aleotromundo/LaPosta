@@ -2694,45 +2694,6 @@ body[data-theme="dark"] .runner-overlay {
         font-size: var(--font-size-sm);
     }
 }
-/* ========================================
-   BOTÓN DE FAVORITOS (CORAZÓN) - ESTILO MODERNO
-   ======================================== */
-.btn-favorite {
-    background: none;
-    border: none;
-    color: var(--text-muted);
-    cursor: pointer;
-    font-size: 1.1rem;
-    padding: 0.25rem;
-    border-radius: 0.375rem;
-    transition: all 0.2s ease;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-}
-.btn-favorite:hover {
-    color: var(--magenta);
-    background: var(--bg-tertiary);
-    transform: scale(1.1);
-}
-.btn-favorite.active,
-.btn-favorite i.fas.fa-heart {
-    color: var(--magenta);
-    animation: pulseFavorite 0.4s ease;
-}
-@keyframes pulseFavorite {
-    0% { transform: scale(1); }
-    50% { transform: scale(1.2); }
-    100% { transform: scale(1); }
-}
-/* Modo oscuro */
-body[data-theme="dark"] .btn-favorite {
-    color: var(--text-tertiary);
-}
-body[data-theme="dark"] .btn-favorite:hover,
-body[data-theme="dark"] .btn-favorite.active {
-    color: var(--magenta);
-}
 /* === LAYOUT PERSONALIZADO PARA INFORMACIÓN DEL PUESTO === */
 .store-info-layout {
     display: flex;
@@ -2931,48 +2892,6 @@ body[data-theme="dark"] .btn-favorite.active {
         font-size: 4rem;
     }
 }
-/* === BOTÓN DE FAVORITOS EN LIGHTBOX === */
-.floating-favorite-btn {
-    position: absolute !important;
-    top: 90px !important;
-    left: 20px !important;
-    width: 60px;
-    height: 60px;
-    border-radius: 50%;
-    background: rgba(0, 0, 0, 0.7);
-    color: white;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 24px;
-    cursor: pointer;
-    box-shadow: 0 8px 24px rgba(217, 70, 239, 0.4);
-    z-index: 1003 !important;
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    border: 3px solid rgba(255, 255, 255, 0.3);
-    backdrop-filter: blur(10px);
-}
-.floating-favorite-btn:hover {
-    transform: translateY(-4px) scale(1.1);
-    box-shadow: 0 12px 32px rgba(217, 70, 239, 0.6);
-    background: rgba(217, 70, 239, 0.9);
-}
-.floating-favorite-btn:active {
-    transform: translateY(-2px) scale(1.05);
-}
-.floating-favorite-btn i.fas.fa-heart {
-    color: var(--magenta);
-}
-/* Versión móvil */
-@media (max-width: 768px) {
-    .floating-favorite-btn {
-        top: 80px !important;
-        left: 15px !important;
-        width: 54px;
-        height: 54px;
-        font-size: 22px;
-    }
-}
 /* === LIGHTBOX - CONTENEDOR DE IMAGEN CON ZOOM Y DRAG === */
 .lightbox-image-container {
     position: relative;
@@ -3026,35 +2945,6 @@ body[data-theme="dark"] .btn-favorite.active {
     cursor: move;
 }
 
-/* === BOTÓN DE FAVORITOS (CORAZÓN) EN LIGHTBOX === */
-.floating-favorite-btn {
-    position: absolute !important;
-    top: 90px !important;
-    left: 20px !important;
-    width: 60px;
-    height: 60px;
-    border-radius: 50%;
-    background: rgba(0, 0, 0, 0.7);
-    color: white;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 24px;
-    cursor: pointer;
-    box-shadow: var(--shadow-lg);
-    z-index: 1003 !important;
-    border: 3px solid rgba(255, 255, 255, 0.3);
-    backdrop-filter: blur(10px);
-}
-.floating-favorite-btn:hover {
-    transform: translateY(-4px) scale(1.1);
-    box-shadow: 0 12px 32px rgba(217, 70, 239, 0.6);
-    background: rgba(217, 70, 239, 0.9);
-}
-.floating-favorite-btn i.fas.fa-heart {
-    color: var(--magenta);
-}
-
 /* === BOTÓN "VER MÁS" EN LIGHTBOX === */
 .lightbox-ver-mas-btn {
     background: var(--bg-primary);
@@ -3074,8 +2964,8 @@ body[data-theme="dark"] .btn-favorite.active {
     border-color: var(--border-hover);
     color: var(--primary-dark);
 }
-/* === ÍCONO DE FAVORITOS EN HEADER === */
-.favorites-icon {
+/* === ÍCONO DE PERFIL EN HEADER === */
+.profile-icon {
     position: relative;
     color: white;
     font-size: 24px;
@@ -3083,25 +2973,9 @@ body[data-theme="dark"] .btn-favorite.active {
     text-decoration: none;
     transition: all 0.2s ease;
 }
-.favorites-icon:hover {
+.profile-icon:hover {
     opacity: 0.8;
     transform: scale(1.05);
-}
-.favorites-badge {
-    position: absolute;
-    top: -8px;
-    right: -8px;
-    background-color: var(--magenta);
-    color: white;
-    border-radius: 50%;
-    width: 20px;
-    height: 20px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 12px;
-    font-weight: bold;
-    box-shadow: var(--shadow-sm);
 }
 .header-utility {
     display: flex;
@@ -3109,7 +2983,7 @@ body[data-theme="dark"] .btn-favorite.active {
     align-items: center;
     gap: 0.75rem;
 }
-.header-utility .favorites-icon,
+.header-utility .profile-icon,
 .header-utility .cart-icon {
     display: inline-flex;
     width: 42px;
@@ -3133,7 +3007,7 @@ body[data-theme="dark"] .btn-favorite.active {
         gap: 0.4rem;
     }
 
-    .header-utility .favorites-icon,
+    .header-utility .profile-icon,
     .header-utility .cart-icon {
         width: 36px;
         height: 36px;
@@ -3291,13 +3165,12 @@ body.welcome-modal-open .chatbot-toggle {
 
     /* Iconos en header más pequeños */
     .cart-icon,
-    .favorites-icon {
+    .profile-icon {
         font-size: 20px;
         margin: 0 0.5rem;
     }
 
-    .cart-badge,
-    .favorites-badge {
+    .cart-badge {
         width: 18px;
         height: 18px;
         font-size: 11px;
@@ -3597,14 +3470,6 @@ body.welcome-modal-open .chatbot-toggle {
     /* Reorganizar botones en lightbox */
     .floating-cart-btn {
         top: 10px !important;
-        left: 10px !important;
-        width: 48px !important;
-        height: 48px !important;
-        font-size: 20px !important;
-    }
-
-    .floating-favorite-btn {
-        top: 70px !important;
         left: 10px !important;
         width: 48px !important;
         height: 48px !important;

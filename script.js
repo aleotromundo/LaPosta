@@ -376,9 +376,8 @@ let selectedAvatarUrl = null;
 let selectedProductUpload = null;
 let selectedProfilePicUpload = null;
 let selectedStoreLogoUpload = null; // NUEVO: Para el logo del puesto
-const profileLink = document.getElementById('profileLink');
-const storeLink = document.getElementById('storeLink');
 const authContainer = document.getElementById('authContainer');
+const profileIcon = document.getElementById('profileIcon');
 
 // --- CACHÉ EN MEMORIA ---
 let dataCache = {
@@ -434,10 +433,6 @@ window.showSection = function(sectionId) {
     }
     if (sectionId === 'my-store' && isMerchant && typeof loadMyProducts === 'function') {
         loadMyProducts();
-    }
-    // ✅ NUEVO: Cargar favoritos
-    if (sectionId === 'favorites' && typeof renderFavoritesSection === 'function') {
-        renderFavoritesSection();
     }
 };
 window.showLogin = function() { document.getElementById('loginModal').style.display = 'flex'; };
@@ -1150,28 +1145,21 @@ function stopButtonLoading(button) {
 }
 function updateAuthUI() {
     if (isMerchant && currentUser) {
-        // Mostrar enlaces directos en el header
+        profileIcon.style.display = 'inline-flex';
         authContainer.innerHTML = `
-            <a href="#" class="nav-link" onclick="showSection('profile')">
-                <i class="fas fa-user"></i>
-                <span>Mi Perfil</span>
-            </a>
             <a href="#" class="nav-link" onclick="showSection('my-store')">
                 <i class="fas fa-store"></i>
                 <span>Mi Puesto</span>
             </a>
         `;
-        profileLink.style.display = 'none'; // Ya no se usa el enlace del menú lateral
-        storeLink.style.display = 'none';
     } else {
+        profileIcon.style.display = 'none';
         authContainer.innerHTML = `
             <a href="#" class="nav-link" onclick="event.preventDefault(); showSell()">
                 <i class="fas fa-store"></i>
                 <span>Vender</span>
             </a>
         `;
-        profileLink.style.display = 'none';
-        storeLink.style.display = 'none';
     }
 }
 
@@ -1482,19 +1470,6 @@ async function initializeApp() {
     requestAnimationFrame(frame);
 
 })();
-// ✅ Inicializar contador de favoritos (versión segura)
-try {
-    const stored = localStorage.getItem('feriaVirtualFavorites');
-    const favs = stored ? JSON.parse(stored) : [];
-    if (!Array.isArray(favs)) {
-        throw new Error('Invalid favorites format');
-    }
-    document.getElementById('favoritesCount').textContent = favs.length;
-} catch (e) {
-    console.warn('Favoritos corruptos en localStorage. Reiniciando.');
-    localStorage.setItem('feriaVirtualFavorites', '[]');
-    document.getElementById('favoritesCount').textContent = '0';
-}
 // ✅ Ejecutar SOLO cuando el DOM esté listo
 document.addEventListener('DOMContentLoaded', initializeApp);
 document.getElementById('cartIcon').addEventListener('mouseenter', function() {

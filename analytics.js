@@ -129,14 +129,6 @@ document.addEventListener('click', function(e) {
         });
     }
 
-    // Click en favoritos
-    if (e.target.closest('.btn-favorite')) {
-        trackEvent('add_to_favorites', {
-            category: 'Engagement',
-            label: 'Agregar a Favoritos'
-        });
-    }
-
     // Click en WhatsApp (ya detectado en el HTML, pero reforzamos)
     if (e.target.closest('a[href^="https://wa.me"], .btn-whatsapp, .lightbox-whatsapp-modern-btn, .whatsapp-float')) {
         trackEvent('click_whatsapp', {

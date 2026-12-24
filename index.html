@@ -137,21 +137,11 @@
                 <i class="fas fa-shopping-bag"></i>
                 <span>Productos</span>
             </a>
-            <a href="#" class="nav-link" onclick="showSection('profile')" id="profileLink" style="display: none;">
-                <i class="fas fa-user"></i>
-                <span>Mi Perfil</span>
-            </a>
-            <a href="#" class="nav-link" onclick="showSection('my-store')" id="storeLink" style="display: none;">
-                <i class="fas fa-store"></i>
-                <span>Mi Puesto</span>
-            </a>
     <div id="authContainer"></div>
         </nav>
         <div class="header-utility" role="group" aria-label="Accesos rápidos">
-    <!-- === NUEVO: ÍCONO DE FAVORITOS === -->
-    <a href="#" class="favorites-icon" id="favoritesIcon" aria-label="Mis favoritos" onclick="event.preventDefault(); showSection('favorites');">
-        <i class="far fa-heart"></i>
-        <span class="favorites-badge" id="favoritesCount">0</span>
+    <a href="#" class="profile-icon" id="profileIcon" aria-label="Mi perfil" title="Mi perfil" style="display: none;" onclick="event.preventDefault(); showSection('profile');">
+        <i class="fas fa-user"></i>
     </a>
     <!-- === ÍCONO DEL CARRITO === -->
     <a href="#" class="cart-icon" id="cartIcon" aria-label="Carrito" onclick="event.preventDefault(); toggleCart();">
@@ -357,48 +347,44 @@
                 </div>
             </div>
         </div>
+        <div class="form-container" id="storeFormContainer">
+            <button id="editStoreBtn" class="edit-btn-container" onclick="toggleStoreEditMode(true)">
+                <i class="fas fa-pencil-alt"></i>
+            </button>
+            <h3 class="form-title">Información del Puesto</h3>
+            <div class="store-info-layout">
+                <div class="store-logo-section">
+                    <label>Logo del Puesto</label>
+                    <div class="product-image-upload" id="storeLogoUploadArea">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <p>Haz clic o arrastra el logo aquí</p>
+                    </div>
+                    <input type="file" id="storeLogoInput" accept="image/*" style="display: none;">
+                    <div id="storeLogoPreview" style="margin-top: 1rem; text-align: center; display: none;">
+                        <img id="storeLogoPreviewImg" src="" alt="Vista previa del logo" style="max-width: 300px; max-height: 300px; border-radius: var(--border-radius-xl);">
+                    </div>
+                </div>
+                <div class="store-details-section">
+                    <div class="form-group">
+                        <label for="storeName">Nombre del puesto</label>
+                        <input type="text" id="storeName" class="form-control" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label for="storeDescription">Descripción</label>
+                        <textarea id="storeDescription" class="form-control" rows="3" readonly></textarea>
+                    </div>
+                </div>
+            </div>
+            <div id="storeFormFooter" class="form-footer" style="display: none;">
+                <button class="btn btn-secondary" onclick="toggleStoreEditMode(false)">Cancelar</button>
+                <button class="btn btn-secondary" onclick="openSocialsModal()"><i class="fas fa-share-alt"></i> Agregar redes sociales</button>
+                <button class="btn btn-primary" onclick="saveStoreInfo()">Guardar Cambios</button>
+            </div>
+        </div>
     </section>
     <section id="my-store" class="section">
-        <h2 class="section-title">Gestión de mi Puesto</h2>
-<!-- Dentro de la sección #my-store, reemplaza el div.form-container con esto: -->
-<div class="form-container" id="storeFormContainer">
-    <button id="editStoreBtn" class="edit-btn-container" onclick="toggleStoreEditMode(true)">
-        <i class="fas fa-pencil-alt"></i>
-    </button>
-    <h3 class="form-title">Información del Puesto</h3>
-    <!-- Contenedor flexible: logo a la izquierda, info a la derecha -->
-    <div class="store-info-layout">
-        <!-- Logo a la izquierda -->
-        <div class="store-logo-section">
-            <label>Logo del Puesto</label>
-            <div class="product-image-upload" id="storeLogoUploadArea">
-                <i class="fas fa-cloud-upload-alt"></i>
-                <p>Haz clic o arrastra el logo aquí</p>
-            </div>
-            <input type="file" id="storeLogoInput" accept="image/*" style="display: none;">
-            <div id="storeLogoPreview" style="margin-top: 1rem; text-align: center; display: none;">
-                <img id="storeLogoPreviewImg" src="" alt="Vista previa del logo" style="max-width: 300px; max-height: 300px; border-radius: var(--border-radius-xl);">
-            </div>
-        </div>
-        <!-- Información a la derecha -->
-        <div class="store-details-section">
-            <div class="form-group">
-                <label for="storeName">Nombre del puesto</label>
-                <input type="text" id="storeName" class="form-control" readonly>
-            </div>
-            <div class="form-group">
-                <label for="storeDescription">Descripción</label>
-                <textarea id="storeDescription" class="form-control" rows="3" readonly></textarea>
-            </div>
-        </div>
-    </div>
-    <div id="storeFormFooter" class="form-footer" style="display: none;">
-        <button class="btn btn-secondary" onclick="toggleStoreEditMode(false)">Cancelar</button>
-        <button class="btn btn-secondary" onclick="openSocialsModal()"><i class="fas fa-share-alt"></i> Agregar redes sociales</button>
-        <button class="btn btn-primary" onclick="saveStoreInfo()">Guardar Cambios</button>
-    </div>
-</div>
-        <div class="products-header" style="margin-top: 3rem;">
+        <h2 class="section-title">Mi Puesto</h2>
+        <div class="products-header" style="margin-top: 0.75rem;">
             <h2 class="section-title">Mis Productos</h2>
             <div class="header-actions">
                 <button id="create-catalog-btn" class="btn btn-secondary">
@@ -408,7 +394,7 @@
                     <i class="fas fa-save"></i> Copia de Seguridad
                 </button>
                 <input type="file" id="json-import-input" accept=".json" style="display: none;">
-                <button class="btn btn-primary" onclick="showProductModal()"><i class="fas fa-plus"></i> Nuevo Producto</button>
+                <button class="btn btn-primary" onclick="showProductModal()"><i class="fas fa-plus"></i> Agregar producto</button>
             </div>
         </div>
         <div class="products-grid" id="myProductsGrid"></div>
@@ -448,16 +434,6 @@
             </div>
         </div>
     </section>
-<!-- === SECCIÓN DE FAVORITOS === -->
-<section id="favorites" class="section">
-    <h2 class="section-title">Mis Favoritos</h2>
-    <div class="products-grid" id="favoritesGrid"></div>
-    <div class="no-results-message" id="noFavoritesMessage" style="display: none;">
-        <i class="far fa-heart" style="font-size: 4rem; opacity: 0.4;"></i>
-        <h3>No tienes productos favoritos</h3>
-        <p>¡Haz clic en el corazón ❤️ para guardar tus productos preferidos!</p>
-    </div>
-</section>
     <!-- === MODAL VENDER === -->
     <div class="login-modal" id="sellModal">
         <div class="login-box sell-box">

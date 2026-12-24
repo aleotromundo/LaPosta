@@ -122,7 +122,6 @@ async function loadProducts(containerId = 'productsGrid', filter = {}) {
         </div>`;
     }
 }
-updateFavoriteUI();
 async function loadMyProducts() {
     if (!currentUser) {
         console.warn('No hay usuario logueado para cargar productos');
@@ -249,9 +248,6 @@ function renderProductCard(container, product) {
                 <div class="product-vendor">
                     <i class="fas fa-store"></i>
                     ${vendorLinkHtml}
-                    <button class="btn-favorite" data-product-id="${product.id}">
-                        ${isFavorite(product.id) ? '<i class="fas fa-heart"></i>' : '<i class="far fa-heart"></i>'}
-                    </button>
                     <button class="btn-add-to-cart-minimal" onclick="event.stopPropagation(); addToCartWithAnimation(this, ${escapedProductJson})">
                         <i class="fas fa-cart-plus"></i>
                     </button>
@@ -617,25 +613,6 @@ async function showCurrentProductInLightbox(isMyProduct = false) {
         };
         lightbox.appendChild(floatingCartBtn);
     }
-    // === BOTÓN DE FAVORITOS ===
-    const existingFavBtn = lightbox.querySelector('.floating-favorite-btn');
-    if (existingFavBtn) existingFavBtn.remove();
-    const floatingFavBtn = document.createElement('div');
-    floatingFavBtn.className = 'floating-favorite-btn';
-    floatingFavBtn.innerHTML = isFavorite(product.id) 
-        ? '<i class="fas fa-heart"></i>' 
-        : '<i class="far fa-heart"></i>';
-    floatingFavBtn.title = isFavorite(product.id) ? 'Quitar de favoritos' : 'Agregar a favoritos';
-    floatingFavBtn.onclick = function(event) {
-        event.stopPropagation();
-        toggleFavorite(product.id);
-        const isNowFav = isFavorite(product.id);
-        floatingFavBtn.innerHTML = isNowFav 
-            ? '<i class="fas fa-heart"></i>' 
-            : '<i class="far fa-heart"></i>';
-        floatingFavBtn.title = isNowFav ? 'Quitar de favoritos' : 'Agregar a favoritos';
-    };
-    lightbox.appendChild(floatingFavBtn);
     // === BOTÓN "IR A ESTE PUESTO" ===
     const storeBtn = document.getElementById('lightboxStoreBtn');
     if (storeBtn) {
@@ -918,8 +895,6 @@ window.showVendorPage = async function(vendorId, vendorName) {
     }
     // Dentro de showVendorPage, al final:
     loadProducts('vendorProductsGrid', { vendorId: vendorId });
-    // ✅ Actualizar favoritos después de que los productos se rendericen
-    setTimeout(updateFavoriteUI, 100);
     // ✅ Cargar reseñas del vendedor
     loadVendorReviews(vendorId);
 }
@@ -1259,72 +1234,7 @@ window.sortByPrice = async function(order) {
         productsGrid.innerHTML = `<div>Error al cargar productos.</div>`;
     }
 }
-// === FAVORITOS ===
-let favorites = [];
-try {
-    const stored = localStorage.getItem('feriaVirtualFavorites');
-    const parsed = stored ? JSON.parse(stored) : [];
-    if (Array.isArray(parsed)) {
-        favorites = parsed;
-    } else {
-        throw new Error('Invalid format');
-    }
-} catch (e) {
-    console.warn('Favoritos corruptos. Reiniciando.');
-    localStorage.setItem('feriaVirtualFavorites', '[]');
-    favorites = [];
-}
-function toggleFavorite(productId) {
-    const index = favorites.indexOf(productId);
-    const isFavorited = index === -1;
-    // Actualizar array de favoritos
-    if (isFavorited) {
-        favorites.push(productId);
-    } else {
-        favorites.splice(index, 1);
-    }
-    localStorage.setItem('feriaVirtualFavorites', JSON.stringify(favorites));
-    // ✅ Actualizar el botón específico en el DOM (sin recargar toda la grilla)
-    const btn = document.querySelector(`.btn-favorite[data-product-id="${productId}"]`);
-    if (btn) {
-        const icon = btn.querySelector('i');
-        if (isFavorited) {
-            btn.classList.add('active');
-            icon.className = 'fas fa-heart'; // lleno
-        } else {
-            btn.classList.remove('active');
-            icon.className = 'far fa-heart'; // vacío
-        }
-    // ✅ Actualizar el badge del header en tiempo real
-    document.getElementById('favoritesCount').textContent = favorites.length;
-    }
-    // Opcional: notificación
-    // showToast(isFavorited ? 'Agregado a favoritos' : 'Eliminado de favoritos', 'info');
-}
-function isFavorite(productId) {
-    return favorites.includes(productId);
-}
-function updateFavoriteUI() {
-    // Solo en secciones activas
-    const activeSections = document.querySelectorAll('.section.active-section');
-    if (activeSections.length === 0) return;
-    activeSections.forEach(section => {
-        const favoriteButtons = section.querySelectorAll('.btn-favorite');
-        favoriteButtons.forEach(btn => {
-            const id = btn.dataset.productId;
-            if (id && isFavorite(id)) {
-                btn.classList.add('active');
-                const icon = btn.querySelector('i');
-                if (icon) icon.className = 'fas fa-heart';
-            } else {
-                btn.classList.remove('active');
-                const icon = btn.querySelector('i');
-                if (icon) icon.className = 'far fa-heart';
-            }
-        });
-    });
-}
-// === DELEGACIÓN SEGURA DE EVENTOS PARA CARRITO Y FAVORITOS ===
+// === DELEGACIÓN SEGURA DE EVENTOS PARA CARRITO ===
 document.addEventListener('click', function(e) {
     // Carrito
     const addToCartBtn = e.target.closest('.btn-add-to-cart-overlay, .btn-add-to-cart-minimal');
@@ -1334,22 +1244,6 @@ document.addEventListener('click', function(e) {
         const product = window.allProductsMap?.[productId];
         if (product && typeof window.addToCartWithAnimation === 'function') {
             window.addToCartWithAnimation(addToCartBtn, product);
-        }
-    }
-    // Favoritos
-    const favoriteBtn = e.target.closest('.btn-favorite');
-    if (favoriteBtn) {
-        e.stopPropagation();
-        const productId = favoriteBtn.dataset.productId;
-        if (productId) {
-            toggleFavorite(productId);
-            // Actualizar visualmente al instante
-            const isNowFav = isFavorite(productId);
-            favoriteBtn.classList.toggle('active', isNowFav);
-            const icon = favoriteBtn.querySelector('i');
-            if (icon) {
-                icon.className = isNowFav ? 'fas fa-heart' : 'far fa-heart';
-            }
         }
     }
 });
@@ -1389,57 +1283,6 @@ document.addEventListener('click', function(e) {
         document.getElementById('fullProductDescModal').style.display = 'flex';
     }
 });
-// === RENDERIZAR SECCIÓN DE FAVORITOS ===
-window.renderFavoritesSection = function() {
-    const favoritesGrid = document.getElementById('favoritesGrid');
-    const noFavoritesMsg = document.getElementById('noFavoritesMessage');
-    if (!favoritesGrid) return;
-    const favorites = JSON.parse(localStorage.getItem('feriaVirtualFavorites') || '[]');
-    document.getElementById('favoritesCount').textContent = favorites.length;
-    if (favorites.length === 0) {
-        favoritesGrid.innerHTML = '';
-        noFavoritesMsg.style.display = 'flex';
-        return;
-    }
-    noFavoritesMsg.style.display = 'none';
-    favoritesGrid.innerHTML = '<p>Cargando favoritos...</p>';
-    // Dentro de renderFavoritesSection:
-    const stored = localStorage.getItem('feriaVirtualFavorites');
-    const validFavorites = stored ? JSON.parse(stored) : [];
-    if (!Array.isArray(validFavorites)) {
-        localStorage.setItem('feriaVirtualFavorites', '[]');
-        validFavorites = [];
-    }
-    document.getElementById('favoritesCount').textContent = validFavorites.length;
-    // Cargar productos desde Supabase
-    (async () => {
-        try {
-            if (!(await ensureSupabaseAvailable())) {
-                favoritesGrid.innerHTML = '<p>No se puede conectar a la base de datos.</p>';
-                return;
-            }
-            const supabaseClient = getSupabase();
-            const { data, error } = await supabaseClient
-                .from('products')
-                .select('*')
-                .in('id', favorites)
-                .eq('published', true);
-            if (error) throw error;
-            const products = (data || []).map(normalizeProductRow);
-            favoritesGrid.innerHTML = '';
-            if (products.length === 0) {
-                noFavoritesMsg.style.display = 'flex';
-                return;
-            }
-            products.forEach(product => renderProductCard(favoritesGrid, product));
-            // ✅ Actualizar UI de favoritos (corazones llenos)
-            updateFavoriteUI();
-        } catch (err) {
-            console.error('Error al cargar favoritos:', err);
-            favoritesGrid.innerHTML = '<p>Error al cargar tus favoritos.</p>';
-        }
-    })();
-};
 // === DELEGACIÓN DE EVENTO PARA "VER MÁS" EN PRODUCTOS PÚBLICOS ===
 document.addEventListener('click', function(e) {
     const viewMoreBtn = e.target.closest('.btn-view-more-public');
