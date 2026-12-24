@@ -473,6 +473,22 @@
             <p class="sell-switch">¿Todavía no tenés cuenta? <a href="#" onclick="event.preventDefault(); goCreateAccount();">Creá tu cuenta para vender</a></p>
         </div>
     </div>
+    <div class="login-modal" id="emailConfirmationModal" role="dialog" aria-modal="true" aria-labelledby="emailConfirmationTitle">
+        <div class="login-box email-confirmation-box">
+            <button type="button" class="close-modal-btn" aria-label="Cerrar" onclick="hideModal('emailConfirmationModal')">
+                <i class="fas fa-times"></i>
+            </button>
+            <div class="email-confirmation-icon" aria-hidden="true">
+                <i class="fas fa-envelope-open-text"></i>
+            </div>
+            <div class="login-header">
+                <h2 id="emailConfirmationTitle">Confirmá tu correo</h2>
+            </div>
+            <p>Te va a llegar un mail de confirmación a <strong id="emailConfirmationAddress"></strong>.</p>
+            <p>Entrá al mail y tocá <strong>Confirmar</strong> para completar el registro. Si no lo encontrás, revisá Spam o Correo no deseado.</p>
+            <button type="button" class="btn btn-primary" onclick="hideModal('emailConfirmationModal')">Entendido</button>
+        </div>
+    </div>
     <!-- === MODAL DE FOTO DE PERFIL === -->
     <div class="login-modal" id="profilePicModal">
         <div class="login-box">

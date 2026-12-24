@@ -1076,6 +1076,48 @@ body[data-theme="dark"] .btn-add-to-cart-overlay:hover {
     display: flex;
     flex-direction: column;
 }
+.email-confirmation-box {
+    max-width: 440px;
+    gap: 0.6rem;
+    padding: 2rem;
+    text-align: center;
+    border: 1px solid var(--border-color);
+    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.45);
+}
+.email-confirmation-icon {
+    display: grid;
+    width: 68px;
+    height: 68px;
+    place-items: center;
+    margin: 0 auto 0.5rem;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 20px;
+    background: linear-gradient(145deg, #ffe26a, #ffc13a);
+    box-shadow: 0 10px 24px rgba(255, 193, 58, 0.18);
+    color: #171411;
+    font-size: 1.8rem;
+}
+.email-confirmation-box .login-header {
+    margin-bottom: 0;
+}
+.email-confirmation-box .login-header h2 {
+    margin: 0;
+    color: #ffe26a;
+}
+.email-confirmation-box p {
+    margin: 0.25rem 0;
+    color: var(--text-secondary);
+    line-height: 1.55;
+}
+.email-confirmation-box p strong {
+    color: var(--text-primary);
+    overflow-wrap: anywhere;
+}
+.email-confirmation-box > .btn {
+    width: 100%;
+    justify-content: center;
+    margin-top: 0.6rem;
+}
 /* Asegurar que el contenido principal crezca pero respete el scroll */
 .login-header,
 #productModalMessage,

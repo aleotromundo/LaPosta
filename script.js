@@ -755,6 +755,15 @@ function setupStoreLogoUpload() {
 }
 
 // --- REGISTRO Y LOGIN ---
+function showEmailConfirmationModal(email) {
+    const modal = document.getElementById('emailConfirmationModal');
+    const address = document.getElementById('emailConfirmationAddress');
+    if (!modal || !address) throw new Error('No se encontró el modal de confirmación por correo.');
+
+    address.textContent = email;
+    modal.style.display = 'flex';
+}
+
 window.registerMerchant = async function() {
     const name = document.getElementById('regName').value.trim();
     const email = document.getElementById('regEmail').value.trim();
@@ -840,6 +849,13 @@ window.registerMerchant = async function() {
         }
 
 if (dbError) throw dbError;
+
+if (!signUpData.session) {
+    msgEl.textContent = '';
+    msgEl.style.display = 'none';
+    showEmailConfirmationModal(email);
+    return;
+}
 
 // ✅ Establecer sesión activa
 currentUser = { id: userId, email };
