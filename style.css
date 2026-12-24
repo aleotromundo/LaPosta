@@ -822,6 +822,53 @@ nav a {
     box-shadow: var(--shadow-lg);
     border-color: var(--border-color);
 }
+.add-product-card {
+    display: flex;
+    aspect-ratio: 1;
+    width: 100%;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.85rem;
+    padding: 1rem;
+    border: 2px dashed var(--border-color);
+    border-radius: 1rem;
+    background: var(--bg-secondary);
+    color: var(--text-secondary);
+    cursor: pointer;
+    font: inherit;
+    text-align: center;
+    transition: all 0.2s ease;
+}
+.add-product-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--primary);
+    background: var(--bg-tertiary);
+    color: var(--primary);
+}
+.add-product-card:focus-visible {
+    outline: 3px solid var(--primary);
+    outline-offset: 3px;
+}
+.add-product-icon {
+    display: grid;
+    width: 4rem;
+    height: 4rem;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--bg-tertiary);
+    color: var(--primary);
+    font-size: 1.8rem;
+}
+.add-product-label {
+    font-weight: 600;
+}
+.my-products-message {
+    grid-column: 1 / -1;
+    align-self: center;
+    padding: 1rem 0;
+    color: var(--text-secondary);
+}
 .product-image {
     height: 200px;
     background: var(--bg-secondary);

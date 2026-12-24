@@ -129,10 +129,12 @@ async function loadMyProducts() {
     }
     const productsGrid = document.getElementById('myProductsGrid');
     if (!productsGrid) return;
+    productsGrid.innerHTML = '';
+    renderAddProductCard(productsGrid);
     showRunnerOverlay();
     if (!(await ensureSupabaseAvailable())) { 
         hideRunnerOverlay(); 
-        productsGrid.innerHTML = `<div>Error de red. Intenta más tarde.</div>`; 
+        productsGrid.insertAdjacentHTML('beforeend', '<div class="my-products-message">Error de red. Intenta más tarde.</div>');
         return; 
     }
     try {
@@ -146,16 +148,18 @@ async function loadMyProducts() {
         if (error) throw error;
         const products = (data || []).map(r => normalizeProductRow(r));
         hideRunnerOverlay();
-        productsGrid.innerHTML = '';
         if (products.length === 0) {
-            productsGrid.innerHTML = '<div>Aún no has agregado productos.</div>';
+            productsGrid.insertAdjacentHTML('beforeend', '<div class="my-products-message">Aún no has agregado productos.</div>');
             return;
         }
         products.forEach(product => renderMyProductCard(productsGrid, product));
     } catch (error) {
         console.error("Error loading user products:", error);
         hideRunnerOverlay();
-        productsGrid.innerHTML = `<div>Error al cargar tus productos. ${error.message || ''}</div>`;
+        const errorMessage = document.createElement('div');
+        errorMessage.className = 'my-products-message';
+        errorMessage.textContent = `Error al cargar tus productos. ${error.message || ''}`;
+        productsGrid.appendChild(errorMessage);
     }
 }
 // Tamaño de página para el listado de productos ("Cargar más")
@@ -300,6 +304,15 @@ function renderMyProductCard(container, product) {
                 </button>
             </div>
         </div>`;
+    container.appendChild(card);
+}
+function renderAddProductCard(container) {
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = 'add-product-card';
+    card.setAttribute('aria-label', 'Agregar producto');
+    card.innerHTML = '<span class="add-product-icon" aria-hidden="true"><i class="fas fa-plus"></i></span><span class="add-product-label">Agregar producto</span>';
+    card.addEventListener('click', () => showProductModal());
     container.appendChild(card);
 }
 // === GESTIÓN DE FORMULARIO DE PRODUCTO ===
