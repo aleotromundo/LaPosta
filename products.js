@@ -70,6 +70,17 @@ async function loadProducts(containerId = 'productsGrid', filter = {}) {
         return;
     }
     if (containerId === 'productsGrid') {
+        clearTimeout(searchDebounceTimer);
+        searchDebounceTimer = null;
+        currentSearchText = '';
+        currentCategory = 'all';
+        const searchInput = document.getElementById('productSearchInput');
+        if (searchInput) searchInput.value = '';
+        const clearSearchButton = document.getElementById('clearSearchBtn');
+        if (clearSearchButton) clearSearchButton.style.display = 'none';
+        document.querySelectorAll('.filter-chip[data-category]').forEach(chip => {
+            chip.classList.toggle('active', chip.dataset.category === 'all');
+        });
         productsGrid.style.display = 'grid';
         const noResultsMessage = document.getElementById('noResultsMessage');
         if (noResultsMessage) noResultsMessage.style.display = 'none';
@@ -1077,6 +1088,16 @@ window.openAddReviewModal = async function(vendorId) {
 // === BÚSQUEDA Y FILTRADO ===
 let currentCategory = 'all';
 let currentSearchText = '';
+window.addEventListener('pageshow', event => {
+    const searchInput = document.getElementById('productSearchInput');
+    if (!searchInput || !searchInput.value) return;
+
+    searchInput.value = '';
+    currentSearchText = '';
+    const clearSearchButton = document.getElementById('clearSearchBtn');
+    if (clearSearchButton) clearSearchButton.style.display = 'none';
+    if (event.persisted) loadProducts();
+});
 window.filterByCategory = function(category) {
     currentCategory = category;
     document.querySelectorAll('.filter-chip').forEach(chip => chip.classList.remove('active'));
