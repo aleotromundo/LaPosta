@@ -267,6 +267,8 @@ function renderMyProductCard(container, product) {
     card.className = 'product-card';
     const imgSrc = product.imageUrl || product.imageBase64 || '';
     const hasImage = !!imgSrc;
+    const hasOffer = product.offerPrice !== null && product.offerPrice !== undefined && !isNaN(Number(product.offerPrice)) && Number(product.offerPrice) > 0 && Number(product.offerPrice) < Number(product.price);
+    const displayPrice = hasOffer ? Number(product.offerPrice) : Number(product.price || 0);
     const imgTag = hasImage 
         ? `<img src="${imgSrc}" loading="lazy" alt="${product.name}" class="product-grid-img">`
         : '<i class="fas fa-shopping-bag"></i>';
