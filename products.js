@@ -69,6 +69,11 @@ async function loadProducts(containerId = 'productsGrid', filter = {}) {
         console.warn(`Container ${containerId} no encontrado`);
         return;
     }
+    if (containerId === 'productsGrid') {
+        productsGrid.style.display = 'grid';
+        const noResultsMessage = document.getElementById('noResultsMessage');
+        if (noResultsMessage) noResultsMessage.style.display = 'none';
+    }
     // ✅ Reiniciar mapa global de productos
     window.allProductsMap = {};
     showRunnerOverlay();
