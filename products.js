@@ -7,6 +7,7 @@ let searchDebounceTimer = null;
 let editingProductOriginalId = null; // ID del producto que se está editando (opcional, útil para validaciones)
 let editingProductOriginalImage = null; // URL original de la imagen
 let editingProductOriginalImagePath = null; // Ruta original en storage
+let editingProductOriginalImages = [];
 // --- FIN NUEVAS VARIABLES ---
 // === ZOOM EN LIGHTBOX ===
 let currentZoomLevel = 2; // Índice inicial en el array (1.0x)
@@ -361,11 +362,14 @@ function resetProductForm() {
     if (condEl) condEl.value = 'nuevo';
     document.getElementById('productDescription').value = '';
     document.getElementById('productCategory').value = 'otros';
-    document.getElementById('productImageUploadArea').innerHTML = '<i class="fas fa-cloud-upload-alt"></i><p>Haz clic o arrastra una imagen aquí</p>';
+    document.getElementById('productImageUploadArea').innerHTML = '<i class="fas fa-cloud-upload-alt"></i><p>Haz clic para elegir hasta 6 imágenes</p>';
     document.getElementById('productImageInput').value = '';
     delete document.getElementById('productImageUploadArea').dataset.existingImage;
     selectedProductFile = null;
     selectedProductUpload = null;
+    selectedProductFiles = [];
+    selectedProductUploads = [];
+    editingProductOriginalImages = [];
     // ✅ Limpiar variables de edición (por si acaso)
     editingProductOriginalImage = null;
     editingProductOriginalImagePath = null;
@@ -388,13 +392,9 @@ async function loadProductForEdit(productId) {
         // --- MODIFICADO: Almacenar datos originales y manejar vista previa ---
         editingProductOriginalImage = product.imageUrl || product.imageBase64 || null;
         editingProductOriginalImagePath = product.imageStoragePath || null;
-        if (editingProductOriginalImage) {
-            document.getElementById('productImageUploadArea').innerHTML = `<img src="${editingProductOriginalImage}" class="preview-image">`;
-            document.getElementById('productImageUploadArea').dataset.existingImage = editingProductOriginalImage;
-        } else {
-            document.getElementById('productImageUploadArea').innerHTML = '<i class="fas fa-cloud-upload-alt"></i><p>Haz clic o arrastra una imagen aquí</p>';
-            delete document.getElementById('productImageUploadArea').dataset.existingImage;
-        }
+        editingProductOriginalImages = Array.isArray(product.images) ? [...product.images] : (editingProductOriginalImage ? [editingProductOriginalImage] : []);
+        selectedProductFiles = [];
+        if (typeof renderProductImagePreviews === 'function') renderProductImagePreviews();
         // --- FIN MODIFICADO ---
     } catch (error) { 
         console.error("Error loading product for edit:", error);
@@ -429,48 +429,26 @@ window.saveProduct = async function() {
         saveBtn.innerHTML = 'Guardar Producto';
         return;
     }
-    // --- MODIFICADO: Manejo de la imagen ---
-    let imageUrl = null;
-    let imageStoragePath = null;
-    if (selectedProductUpload) {
-        // Se subió una nueva imagen
-        imageUrl = selectedProductUpload.publicUrl;
-        imageStoragePath = selectedProductUpload.path;
-        console.log("Usando nueva imagen:", imageUrl);
-    } else if (isEditing && editingProductOriginalImage) {
-        // Estamos editando y no se subió una nueva imagen, mantener la original
-        imageUrl = editingProductOriginalImage;
-        imageStoragePath = editingProductOriginalImagePath; // Mantener la ruta original si existe
-        console.log("Manteniendo imagen original:", imageUrl);
-    } else if (selectedProductFile) {
-        // Se seleccionó un archivo pero no se subió inmediatamente (caso raro, pero por si acaso)
-        try {
-            const compressedFile = await imageCompression(selectedProductFile, { maxSizeMB: 0.5, maxWidthOrHeight: 800 });
-            const upload = await uploadProductImage(compressedFile, currentUser?.id || 'anonymous');
-            if (upload) {
-                imageUrl = upload.publicUrl;
-                imageStoragePath = upload.path;
-            } else {
-                // Si falla la subida, se podría intentar con base64, pero para consistencia, mejor fallar
-                throw new Error("No se pudo subir la imagen.");
-            }
-        } catch (uploadError) {
-            console.error("Error al subir imagen:", uploadError);
-            showToast('Error al subir la imagen del producto.', 'error');
-            saveBtn.disabled = false;
-            saveBtn.innerHTML = 'Guardar Producto';
-            return;
+    let imageUrls = isEditing ? [...editingProductOriginalImages] : [];
+    let imageStoragePaths = [];
+    try {
+        for (const file of selectedProductFiles.slice(0, Math.max(0, 6 - imageUrls.length))) {
+            const webpFile = await convertImageToWebP(file);
+            const upload = await uploadProductImage(webpFile, currentUser?.id || 'anonymous');
+            if (!upload) throw new Error(`No se pudo subir ${file.name || 'la imagen'}.`);
+            imageUrls.push(upload.publicUrl);
+            imageStoragePaths.push(upload.path);
         }
-    } else {
-        // Ni nueva imagen ni imagen original (en edición) ni archivo nuevo. Dejar como estaba o null.
-        if (isEditing) {
-            // Si estamos editando y no hay nueva imagen ni archivo, usar la original
-            imageUrl = editingProductOriginalImage;
-            imageStoragePath = editingProductOriginalImagePath;
-        }
-        // Si es creación y no hay imagen, imageUrl y imageStoragePath serán null
+    } catch (uploadError) {
+        console.error('Error al procesar imágenes:', uploadError);
+        showToast(uploadError.message || 'Error al convertir o subir las imágenes.', 'error');
+        saveBtn.disabled = false;
+        saveBtn.innerHTML = 'Guardar Producto';
+        return;
     }
-    // --- FIN MODIFICADO ---
+    imageUrls = imageUrls.slice(0, 6);
+    const imageUrl = imageUrls[0] || null;
+    const imageStoragePath = imageStoragePaths.length ? imageStoragePaths[0] : (isEditing ? editingProductOriginalImagePath : null);
     try {
         const dbProduct = {
             name: productData.name,
@@ -483,6 +461,7 @@ window.saveProduct = async function() {
             vendor_name: productData.vendorName,
             image_url: imageUrl, // Usar el valor determinado arriba
             image_storage_path: imageStoragePath, // Usar el valor determinado arriba
+            images: imageUrls,
             published: true
         };
         if (!isEditing) dbProduct.created_at = new Date().toISOString();
@@ -508,8 +487,11 @@ window.saveProduct = async function() {
         editingProductOriginalId = null;
         editingProductOriginalImage = null;
         editingProductOriginalImagePath = null;
+        editingProductOriginalImages = [];
         selectedProductFile = null;
         selectedProductUpload = null;
+        selectedProductFiles = [];
+        selectedProductUploads = [];
     } catch (error) {
         console.error("Error saving product:", error);
         showToast(`Error al ${isEditing ? 'actualizar' : 'guardar'} el producto. ${error.message || ''}`, 'error');

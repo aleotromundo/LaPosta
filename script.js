@@ -371,9 +371,11 @@ let currentUser = null;
 let isMerchant = false;
 let currentMerchantData = null;
 let selectedProductFile = null;
+let selectedProductFiles = [];
 let selectedProfilePicFile = null;
 let selectedAvatarUrl = null;
 let selectedProductUpload = null;
+let selectedProductUploads = [];
 let selectedProfilePicUpload = null;
 let selectedStoreLogoUpload = null; // NUEVO: Para el logo del puesto
 const authContainer = document.getElementById('authContainer');
@@ -1012,6 +1014,91 @@ window.changePassword = async function(event) {
     }
 };
 
+async function convertImageToWebP(file, maxWidth = 1600, quality = 0.82) {
+    if (!file || !file.type?.startsWith('image/')) {
+        throw new Error('El archivo seleccionado no es una imagen.');
+    }
+    let bitmap;
+    if (typeof createImageBitmap === 'function') {
+        bitmap = await createImageBitmap(file);
+    } else {
+        const url = URL.createObjectURL(file);
+        bitmap = await new Promise((resolve, reject) => {
+            const image = new Image();
+            image.onload = () => resolve(image);
+            image.onerror = () => reject(new Error('El navegador no pudo leer esta imagen.'));
+            image.src = url;
+        });
+        bitmap.objectUrl = url;
+    }
+    const scale = Math.min(1, maxWidth / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+    const context = canvas.getContext('2d', { alpha: true });
+    context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    if (typeof bitmap.close === 'function') bitmap.close();
+    if (bitmap.objectUrl) URL.revokeObjectURL(bitmap.objectUrl);
+    const blob = await new Promise((resolve, reject) => {
+        canvas.toBlob(result => result ? resolve(result) : reject(new Error('No se pudo convertir la imagen.')), 'image/webp', quality);
+    });
+    const baseName = (file.name || 'imagen').replace(/\.[^.]+$/, '').replace(/[^a-z0-9_-]+/gi, '-');
+    return new File([blob], `${baseName || 'imagen'}.webp`, { type: 'image/webp' });
+}
+
+function setupProductImages() {
+    const uploadArea = document.getElementById('productImageUploadArea');
+    const fileInput = document.getElementById('productImageInput');
+    if (!uploadArea || !fileInput) return;
+
+    window.renderProductImagePreviews = function() {
+        const existing = Array.isArray(editingProductOriginalImages) ? editingProductOriginalImages : [];
+        const remaining = 6 - existing.length;
+        const selected = selectedProductFiles.slice(0, Math.max(0, remaining));
+        if (!existing.length && !selected.length) {
+            uploadArea.innerHTML = '<i class="fas fa-cloud-upload-alt"></i><p>Haz clic para elegir hasta 6 imágenes</p>';
+            return;
+        }
+        const cards = existing.map((src, index) =>
+            `<div class="product-image-preview"><img src="${src}" alt="Foto ${index + 1}" loading="lazy"><button type="button" class="product-image-remove" data-existing-index="${index}" aria-label="Eliminar foto">&times;</button></div>`
+        ).join('');
+        const selectedCards = selected.map((file, index) =>
+            `<div class="product-image-preview"><img src="${URL.createObjectURL(file)}" alt="Foto nueva ${index + 1}" loading="lazy"><button type="button" class="product-image-remove" data-file-index="${index}" aria-label="Eliminar foto">&times;</button></div>`
+        ).join('');
+        uploadArea.innerHTML = `${cards}${selectedCards}<div class="product-image-add"><i class="fas fa-plus"></i><span>${existing.length + selected.length}/6</span></div>`;
+    };
+
+    uploadArea.addEventListener('click', event => {
+        if (!event.target.closest('.product-image-remove')) fileInput.click();
+    });
+    uploadArea.addEventListener('click', event => {
+        const removeExisting = event.target.closest('[data-existing-index]');
+        if (removeExisting) {
+            editingProductOriginalImages.splice(Number(removeExisting.dataset.existingIndex), 1);
+            renderProductImagePreviews();
+            return;
+        }
+        const removeFile = event.target.closest('[data-file-index]');
+        if (removeFile) {
+            selectedProductFiles.splice(Number(removeFile.dataset.fileIndex), 1);
+            renderProductImagePreviews();
+        }
+    });
+    fileInput.addEventListener('change', event => {
+        const existingCount = Array.isArray(editingProductOriginalImages) ? editingProductOriginalImages.length : 0;
+        const available = Math.max(0, 6 - existingCount - selectedProductFiles.length);
+        const files = Array.from(event.target.files || []).filter(file => file.type?.startsWith('image/')).slice(0, available);
+        if (!files.length) {
+            showToast(available ? 'Seleccioná archivos de imagen.' : 'Ya elegiste el máximo de 6 fotos.', 'error');
+        } else {
+            selectedProductFiles.push(...files);
+            renderProductImagePreviews();
+            if (event.target.files.length > files.length) showToast('Solo se pueden agregar hasta 6 fotos.', 'info');
+        }
+        event.target.value = '';
+    });
+}
+
 function setupImageUpload(areaId, inputId, fileVariableSetter) {
     const uploadArea = document.getElementById(areaId);
     const fileInput = document.getElementById(inputId);
@@ -1438,7 +1525,7 @@ async function initializeApp() {
 
     // ✅ Inicializar avatares, uploads y logo del puesto
     populateAvatars();
-    setupImageUpload('productImageUploadArea', 'productImageInput', (file) => selectedProductFile = file);
+    setupProductImages();
     setupImageUpload('profilePicUploadArea', 'profilePicInput', (file) => {
         selectedProfilePicFile = file;
         selectedAvatarUrl = null;

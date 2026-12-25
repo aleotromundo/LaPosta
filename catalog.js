@@ -43,7 +43,9 @@ window.exportCatalogToJSON = async function() {
             // Incluir ambas formas de imagen (prioridad: URL pública)
             image_url: p.image_url || null,
             image_base64: p.image_base64 || null,
-            image_storage_path: p.image_storage_path || null
+            image_storage_path: p.image_storage_path || null,
+            images: Array.isArray(p.images) ? p.images.slice(0, 6) :
+                (typeof p.images === 'string' ? (() => { try { const parsed = JSON.parse(p.images); return Array.isArray(parsed) ? parsed.slice(0, 6) : []; } catch (_) { return []; } })() : [])
         }));
 
         // ✅ Generar archivo
@@ -117,6 +119,7 @@ async function importCatalogFromJSON(products) {
             // ✅ Solo agregar campos de imagen si existen y son válidos
             if (p.image_url) row.image_url = p.image_url;
             if (p.image_storage_path) row.image_storage_path = p.image_storage_path;
+            if (Array.isArray(p.images)) row.images = p.images.slice(0, 6);
             // ❌ NO incluir 'image_base64' a menos que la tabla lo tenga
 
             return row;

@@ -36,9 +36,13 @@ create table if not exists public.products (
   image_url text,
   image_base64 text,
   image_storage_path text,
+  images jsonb not null default '[]'::jsonb,
   published boolean not null default true,
   created_at timestamptz not null default now()
 );
+
+-- Migracion para bases creadas antes de soportar varias fotos
+alter table public.products add column if not exists images jsonb not null default '[]'::jsonb;
 
 -- Reseñas (producto/vendedor, calificacion 1-5, comentario)
 create table if not exists public.reviews (
